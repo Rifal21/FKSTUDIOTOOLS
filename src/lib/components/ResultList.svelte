@@ -29,7 +29,9 @@
 				<li in:pop={{ delay: 70 + Math.min(i, 8) * 55 }}>
 					<div class="grow">
 						<strong class="trunc">{f.name}</strong>
-						<small class="muted">{formatBytes(f.blob.size)}</small>
+						<small class="muted">
+							{formatBytes(f.blob.size)}{f.note ? `. ${f.note}` : ''}
+						</small>
 					</div>
 					<button class="btn sm" onclick={() => downloadBlob(f.blob, f.name)}>Unduh</button>
 				</li>

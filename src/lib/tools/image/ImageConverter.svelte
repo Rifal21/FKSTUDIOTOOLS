@@ -128,8 +128,8 @@
 					<small>
 						{kb(item.file.size)}
 						{#if item.status === 'done' && item.size}→ {kb(item.size)}{/if}
-						{#if item.status === 'working'}· memproses…{/if}
-						{#if item.status === 'error'}<span class="err">· {item.error}</span>{/if}
+						{#if item.status === 'working'}, memproses…{/if}
+						{#if item.status === 'error'}<span class="err">, {item.error}</span>{/if}
 					</small>
 				</div>
 				{#if item.status === 'done' && item.url}

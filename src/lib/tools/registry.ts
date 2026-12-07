@@ -5,14 +5,20 @@ export const categories: Category[] = [
 	{
 		id: 'image',
 		name: 'Gambar',
-		blurb: 'Konversi, resize, kompres, dan baca teks dari gambar',
-		layout: 'feature'
+		blurb: 'Ubah ukuran, kompres, potong, putar, beri watermark, dan konversi gambar',
+		layout: 'grid'
 	},
 	{
 		id: 'pdf',
-		name: 'PDF & Dokumen',
-		blurb: 'Gabung, pisah, kompres, kunci, dan ubah PDF atau dokumen Office',
-		layout: 'grid'
+		name: 'PDF',
+		blurb: 'Gabung, pisah, beri nomor, tanda tangan, kompres, kunci, dan perbaiki PDF',
+		layout: 'rows'
+	},
+	{
+		id: 'document',
+		name: 'Dokumen Office',
+		blurb: 'Ubah Word, Excel, dan PowerPoint ke PDF atau ke format lain',
+		layout: 'feature'
 	},
 	{
 		id: 'data',
@@ -57,6 +63,81 @@ export const tools: ToolDefinition[] = [
 		load: () => import('./image/OcrTool.svelte')
 	},
 	{
+		slug: 'image-resize',
+		name: 'Ubah Ukuran Gambar',
+		description:
+			'Perkecil atau perbesar gambar berdasarkan lebar, tinggi, persen, atau kotak, banyak file sekaligus.',
+		category: 'image',
+		keywords: [
+			'resize',
+			'ukuran',
+			'perkecil',
+			'perbesar',
+			'lebar',
+			'tinggi',
+			'piksel',
+			'thumbnail'
+		],
+		glyph: ['4000 px', '800 px'],
+		accepts: ['image/*'],
+		load: () => import('./image/ImageResize.svelte')
+	},
+	{
+		slug: 'image-compress',
+		name: 'Kompres Gambar',
+		description:
+			'Kecilkan ukuran file gambar dengan mengatur kualitas, atau cukup tentukan target dalam KB.',
+		category: 'image',
+		keywords: ['kompres', 'perkecil', 'ukuran file', 'kb', 'mb', 'jpg', 'webp', 'hemat'],
+		glyph: ['3,2 MB', '240 KB'],
+		accepts: ['image/*'],
+		load: () => import('./image/ImageCompress.svelte')
+	},
+	{
+		slug: 'image-crop',
+		name: 'Potong Gambar',
+		description:
+			'Potong bagian gambar dengan rasio bebas atau tetap, termasuk ukuran pas foto 2x3, 3x4, dan 4x6.',
+		category: 'image',
+		keywords: ['crop', 'potong', 'pas foto', '3x4', '4x6', 'rasio', 'persegi', 'foto'],
+		glyph: ['4:3', '1:1'],
+		accepts: ['image/*'],
+		load: () => import('./image/ImageCrop.svelte')
+	},
+	{
+		slug: 'image-rotate',
+		name: 'Putar dan Balik Gambar',
+		description:
+			'Putar 90 atau 180 derajat dan balik mendatar atau tegak, untuk banyak gambar sekaligus.',
+		category: 'image',
+		keywords: ['rotate', 'putar', 'balik', 'flip', 'cermin', 'miring', 'orientasi'],
+		glyph: ['0°', '90°'],
+		accepts: ['image/*'],
+		load: () => import('./image/ImageRotate.svelte')
+	},
+	{
+		slug: 'image-watermark',
+		name: 'Watermark Gambar',
+		description:
+			'Tempelkan teks di satu pojok atau berulang memenuhi gambar, dengan pratinjau langsung.',
+		category: 'image',
+		keywords: ['watermark', 'cap', 'tanda air', 'teks', 'hak cipta', 'logo', 'foto'],
+		glyph: ['polos', 'bercap'],
+		accepts: ['image/*'],
+		load: () => import('./image/ImageWatermark.svelte')
+	},
+	{
+		slug: 'image-exif',
+		name: 'Metadata Gambar (EXIF)',
+		description:
+			'Lihat apa yang tersimpan di foto, termasuk lokasi GPS dan jenis kamera, lalu hapus sebelum dibagikan.',
+		category: 'image',
+		keywords: ['exif', 'metadata', 'gps', 'lokasi', 'privasi', 'kamera', 'hapus', 'bersihkan'],
+		glyph: ['GPS', 'bersih'],
+		accepts: ['image/*'],
+		load: () => import('./image/ImageExif.svelte')
+	},
+	{
 		slug: 'image-converter-all',
 		name: 'Konversi Gambar Lengkap',
 		description:
@@ -78,9 +159,25 @@ export const tools: ToolDefinition[] = [
 		glyph: ['.heic', '.jpg'],
 		accepts: ['.heic', '.heif', '.avif', '.tif', '.tiff', '.ico', '.psd', '.jxl'],
 		desktopOnly: true,
+		engines: ['imagemagick'],
 		desktopReason:
 			'Format seperti HEIC dan TIFF serta proses banyak file butuh ImageMagick yang terpasang di komputermu.',
 		load: () => import('./desktop/ImageConverterAll.svelte')
+	},
+	{
+		slug: 'image-resize-batch',
+		name: 'Ubah Ukuran Massal',
+		description:
+			'Ubah ukuran ratusan foto sekaligus, termasuk HEIC dan TIFF, tanpa batas memori browser.',
+		category: 'image',
+		keywords: ['resize', 'massal', 'batch', 'foto', 'heic', 'tiff', 'ukuran', 'imagemagick'],
+		glyph: ['200 foto', '1280 px'],
+		accepts: ['.heic', '.heif', '.avif', '.tif', '.tiff', '.psd', '.jxl'],
+		desktopOnly: true,
+		engines: ['imagemagick'],
+		desktopReason:
+			'Ubah ukuran massal memakai ImageMagick yang terpasang di komputermu. Versi web "Ubah Ukuran Gambar" tetap tersedia untuk file yang tidak terlalu banyak.',
+		load: () => import('./desktop/ImageResizeBatch.svelte')
 	},
 
 	// ---- PDF
@@ -144,13 +241,46 @@ export const tools: ToolDefinition[] = [
 		accepts: ['.pdf'],
 		load: () => import('./pdf/PdfToText.svelte')
 	},
+	{
+		slug: 'pdf-page-numbers',
+		name: 'Nomor Halaman PDF',
+		description:
+			'Tambahkan nomor halaman di atas atau bawah, mulai dari halaman dan angka yang kamu tentukan.',
+		category: 'pdf',
+		keywords: ['nomor', 'halaman', 'page number', 'penomoran', 'pdf', 'footer'],
+		glyph: ['hal.', '1 2 3'],
+		accepts: ['.pdf'],
+		load: () => import('./pdf/PdfPageNumbers.svelte')
+	},
+	{
+		slug: 'pdf-watermark',
+		name: 'Watermark PDF',
+		description:
+			'Tempelkan teks seperti RAHASIA atau DRAFT di halaman PDF, satu per halaman atau berulang.',
+		category: 'pdf',
+		keywords: ['watermark', 'cap', 'rahasia', 'draft', 'tanda air', 'pdf'],
+		glyph: ['.pdf', 'DRAFT'],
+		accepts: ['.pdf'],
+		load: () => import('./pdf/PdfWatermark.svelte')
+	},
+	{
+		slug: 'pdf-sign',
+		name: 'Tanda Tangan PDF',
+		description:
+			'Gambar, ketik, atau unggah tanda tangan, lalu tempatkan di halaman PDF yang kamu pilih.',
+		category: 'pdf',
+		keywords: ['tanda tangan', 'ttd', 'sign', 'signature', 'pdf', 'paraf'],
+		glyph: ['.pdf', 'ttd'],
+		accepts: ['.pdf'],
+		load: () => import('./pdf/PdfSign.svelte')
+	},
 	// ---- Khusus aplikasi desktop
 	{
 		slug: 'office-to-pdf',
 		name: 'Word, Excel, PPT ke PDF',
 		description:
-			'Ubah dokumen Office dan LibreOffice menjadi PDF memakai LibreOffice di komputermu.',
-		category: 'pdf',
+			'Ubah banyak dokumen Word, Excel, PowerPoint, dan LibreOffice menjadi PDF sekaligus.',
+		category: 'document',
 		keywords: [
 			'word',
 			'docx',
@@ -165,6 +295,7 @@ export const tools: ToolDefinition[] = [
 		glyph: ['.docx', '.pdf'],
 		accepts: ['.doc', '.docx', '.odt', '.rtf', '.xls', '.xlsx', '.ods', '.ppt', '.pptx', '.odp'],
 		desktopOnly: true,
+		engines: ['libreoffice'],
 		desktopReason:
 			'Mengubah dokumen Office butuh LibreOffice yang terpasang di komputermu. Browser tidak bisa menjalankannya.',
 		load: () => import('./desktop/OfficeToPdf.svelte')
@@ -179,6 +310,7 @@ export const tools: ToolDefinition[] = [
 		glyph: ['12 MB', '2 MB'],
 		accepts: ['application/pdf', '.pdf'],
 		desktopOnly: true,
+		engines: ['ghostscript'],
 		desktopReason:
 			'Kompres PDF memakai Ghostscript yang terpasang di komputermu. Browser tidak bisa menjalankannya.',
 		load: () => import('./desktop/PdfCompress.svelte')
@@ -188,7 +320,7 @@ export const tools: ToolDefinition[] = [
 		name: 'Konversi Dokumen',
 		description:
 			'Ubah Word, Excel, dan PowerPoint ke format lain: DOCX, ODT, XLSX, ODS, CSV, PPTX, dan PDF.',
-		category: 'pdf',
+		category: 'document',
 		keywords: [
 			'docx',
 			'odt',
@@ -205,6 +337,7 @@ export const tools: ToolDefinition[] = [
 		glyph: ['.docx', '.odt'],
 		accepts: ['.doc', '.docx', '.odt', '.rtf', '.xls', '.xlsx', '.ods', '.ppt', '.pptx', '.odp'],
 		desktopOnly: true,
+		engines: ['libreoffice'],
 		desktopReason:
 			'Mengubah antar format dokumen butuh LibreOffice yang terpasang di komputermu. Browser tidak bisa menjalankannya.',
 		load: () => import('./desktop/DocumentConverter.svelte')
@@ -213,11 +346,12 @@ export const tools: ToolDefinition[] = [
 		slug: 'pdf-to-word',
 		name: 'PDF ke Word',
 		description: 'Ubah PDF berisi teks menjadi dokumen Word yang bisa disunting.',
-		category: 'pdf',
+		category: 'document',
 		keywords: ['pdf', 'word', 'docx', 'sunting', 'edit', 'libreoffice'],
 		glyph: ['.pdf', '.docx'],
 		accepts: ['application/pdf', '.pdf'],
 		desktopOnly: true,
+		engines: ['libreoffice'],
 		desktopReason:
 			'PDF ke Word memakai LibreOffice yang terpasang di komputermu. Browser tidak bisa menjalankannya.',
 		load: () => import('./desktop/PdfToWord.svelte')
@@ -241,6 +375,7 @@ export const tools: ToolDefinition[] = [
 		glyph: ['.pdf', 'sandi'],
 		accepts: ['application/pdf', '.pdf'],
 		desktopOnly: true,
+		engines: ['qpdf'],
 		desktopReason:
 			'Enkripsi PDF memakai qpdf yang terpasang di komputermu. Browser tidak punya alat yang memadai untuk itu.',
 		load: () => import('./desktop/PdfProtect.svelte')
@@ -255,9 +390,49 @@ export const tools: ToolDefinition[] = [
 		glyph: ['.pdf', '300 dpi'],
 		accepts: ['application/pdf', '.pdf'],
 		desktopOnly: true,
+		engines: ['poppler'],
 		desktopReason:
 			'Versi resolusi tinggi memakai Poppler yang terpasang di komputermu. Versi web "PDF ke Gambar" tetap tersedia untuk kebutuhan biasa.',
 		load: () => import('./desktop/PdfToImagesHd.svelte')
+	},
+	{
+		slug: 'pdf-extract-images',
+		name: 'Ekstrak Gambar dari PDF',
+		description:
+			'Ambil gambar yang tertanam di PDF dengan ukuran dan format aslinya, bukan tangkapan halaman.',
+		category: 'pdf',
+		keywords: ['ekstrak', 'gambar', 'foto', 'pdf', 'ambil', 'poppler', 'pdfimages'],
+		glyph: ['.pdf', '.jpg'],
+		accepts: ['application/pdf', '.pdf'],
+		desktopOnly: true,
+		engines: ['poppler'],
+		desktopReason:
+			'Mengambil gambar asli dari PDF memakai Poppler yang terpasang di komputermu. Browser tidak bisa membaca gambar tersemat tanpa mengubahnya.',
+		load: () => import('./desktop/PdfExtractImages.svelte')
+	},
+	{
+		slug: 'pdf-repair',
+		name: 'Perbaiki dan Optimalkan PDF',
+		description:
+			'Bangun ulang PDF yang rusak atau tidak mau dibuka, dan siapkan agar cepat dibuka di web.',
+		category: 'pdf',
+		keywords: [
+			'perbaiki',
+			'repair',
+			'rusak',
+			'korup',
+			'tidak bisa dibuka',
+			'linearize',
+			'qpdf',
+			'pdf'
+		],
+		glyph: ['rusak', '.pdf'],
+		accepts: ['application/pdf', '.pdf'],
+		desktopOnly: true,
+		engines: ['qpdf'],
+		desktopReason:
+			'Memperbaiki PDF memakai qpdf yang terpasang di komputermu. Browser tidak punya alat yang memadai untuk itu.',
+		load: () => import('./desktop/PdfRepair.svelte')
 	},
 
 	// ---- Data & Teks
@@ -374,6 +549,7 @@ export const tools: ToolDefinition[] = [
 		glyph: ['.mkv', '.mp4'],
 		accepts: ['video/*', 'audio/*'],
 		desktopOnly: true,
+		engines: ['ffmpeg'],
 		desktopReason:
 			'Versi cepat memakai ffmpeg yang terpasang di komputermu, tanpa batas memori browser. Versi web tetap tersedia untuk file kecil.',
 		load: () => import('./desktop/MediaFast.svelte')
@@ -473,6 +649,10 @@ export function desktopToolsForFiles(files: { name: string; type: string }[]): T
 	if (!files.length) return [];
 	return tools.filter((t) => t.desktopOnly && acceptsAll(t, files));
 }
+
+/** Tool desktop yang memakai program tertentu, untuk menjelaskan akibat bila program itu belum terpasang. */
+export const toolsUsingEngine = (engineId: string) =>
+	tools.filter((t) => t.engines?.includes(engineId));
 
 export const getTool = (slug: string) => tools.find((t) => t.slug === slug);
 export const getCategory = (id: string) => categories.find((c) => c.id === id);

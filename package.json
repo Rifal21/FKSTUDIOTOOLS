@@ -1,6 +1,6 @@
 {
 	"name": "fkstudio-tools",
-	"version": "0.0.1",
+	"version": "0.2.0",
 	"private": true,
 	"type": "module",
 	"imports": {
@@ -11,6 +11,7 @@
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
+		"changelog": "node scripts/changelog-md.mjs",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",

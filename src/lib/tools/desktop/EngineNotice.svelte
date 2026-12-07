@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { listEngines, type EngineStatus } from '#lib/platform.js';
+	import { listEngines, shortVersion, type EngineStatus } from '#lib/platform.js';
 
 	interface Props {
 		/** id program yang dibutuhkan tool ini. */
@@ -41,7 +41,7 @@
 {:else}
 	{#each found as e (e.id)}
 		{#if e.found}
-			<p class="muted" role="status">{e.version ?? e.name} terdeteksi.</p>
+			<p class="muted" role="status">{shortVersion(e.version) || e.name} terdeteksi.</p>
 		{:else}
 			<p class="err" role="alert">
 				{e.name} belum terpasang di komputer ini, jadi tool ini belum bisa dipakai. Pasang paket

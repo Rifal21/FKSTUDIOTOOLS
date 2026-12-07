@@ -28,6 +28,8 @@ export interface ItemError {
 export interface JobResult {
 	outputs: OutputItem[];
 	errors: ItemError[];
+	/** Catatan bukan galat dari program, mis. "berkas ini diperbaiki". */
+	notes?: string[];
 }
 
 /** Pesan dari sisi Rust saat pengguna membatalkan; bukan kegagalan. */
@@ -45,7 +47,37 @@ export async function invokeNative<T>(cmd: string, args?: Record<string, unknown
 	}
 }
 
-export const listEngines = () => invokeNative<EngineStatus[]>('engines');
+/**
+ * Versi dari program sistem berupa baris panjang (hak cipta, opsi build, URL). Untuk tampilan
+ * cukup nama dan nomor versinya, mis. "ImageMagick 7.1.2-36".
+ */
+export function shortVersion(raw: string | null | undefined): string {
+	if (!raw) return '';
+	return (
+		raw
+			.split('\n')[0]
+			.replace(/^Version:\s*/i, '')
+			.replace(/\s+https?:\/\/\S+/g, '')
+			.replace(/\s+Copyright.*$/i, '')
+			.replace(/\s+Q\d+.*$/, '')
+			.replace(/\s+\d+\(Build:[^)]*\)/, '')
+			.replace(/\s+x86_64.*$/, '')
+			.trim() || raw.trim()
+	);
+}
+
+let engineCache: Promise<EngineStatus[]> | null = null;
+
+/** Status program sistem. Hasilnya disimpan selama aplikasi terbuka; `fresh` memeriksa ulang. */
+export function listEngines(fresh = false): Promise<EngineStatus[]> {
+	if (fresh || !engineCache) {
+		engineCache = invokeNative<EngineStatus[]>('engines').catch((e) => {
+			engineCache = null;
+			throw e;
+		});
+	}
+	return engineCache;
+}
 
 export const cancelJob = (id: string) => invokeNative<void>('cancel_job', { id });
 

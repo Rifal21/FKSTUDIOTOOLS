@@ -34,13 +34,28 @@ Radius mengikuti hierarki, bukan satu nilai untuk semua: kolom isian 10px, tombo
 
 Susunan tile berbeda per kategori karena isinya berbeda:
 
-- Gambar (2 tool): dua tile besar berlatar matahari.
-- PDF (6): grid tiga kolom.
-- Data dan Teks (5): baris panjang dengan chip di kiri.
-- Audio dan Video (4): blok dua kolom berlatar biru langit.
+- Gambar (10 tool): grid tiga kolom.
+- PDF (14) dan Data dan Teks (5): baris panjang dengan chip di kiri, dua kolom bila lebar cukup supaya belasan tool tidak memanjang satu kolom.
+- Dokumen Office (3, khusus desktop): dua tile besar.
+- Audio dan Video (5): blok dua kolom berlatar biru langit.
 - Utilitas (8): grid rapat tanpa deskripsi terlihat.
 
 Rel kategori di kiri (di bawah 1000px menjadi baris yang bisa digeser) menandai bagian yang sedang dibaca.
+
+### Aplikasi desktop: ruang kerja
+
+Web adalah situs untuk dibaca dan dipilih: hero, direktori, penjelasan privasi. Aplikasi adalah tempat bekerja berulang kali, jadi tata letaknya lain dan tanpa hero maupun bagian privasi.
+
+- Panel kiri 288px berisi merek, pengalih tema, pencarian (Ctrl K memfokuskan, Esc mengosongkan, Enter membuka hasil pertama), tautan Beranda, kategori yang bisa dilipat (keadaan disimpan, kategori tool aktif otomatis terbuka), dan tautan Perubahan dengan nomor versi di kaki. Tool aktif ditandai blok biru tua dengan teks kuning dan `aria-current="page"`, tanpa garis warna di tepi.
+- Panel utama satu-satunya yang bergulir. Halaman tool memakai kepala ringkas (chip, nama, deskripsi) tanpa remah roti dan tanpa tool terkait.
+- Bilah status di bawah: berapa program sistem siap (tautan ke beranda) dan nomor versi (tautan ke halaman Perubahan).
+- Beranda: mulai dari file (SmartDrop yang sama), terakhir dipakai (disimpan di komputer ini saja), pintasan, panel program di komputer ini dengan perintah pemasangan, dan ringkasan perubahan terbaru.
+- Di bawah 900px panel kiri menjadi laci yang dibuka tombol berlabel "Menu": latar redup, Esc menutup, fokus pindah ke pencarian lalu kembali ke tombol Menu, dan panel yang tertutup tidak bisa difokuskan.
+- Halaman web prerender memakai tata letak web, jadi `app.html` menandai `data-platform="desktop"` sebelum render dan CSS menyembunyikan halaman sampai tata letak aplikasi terpasang (dengan batas 1,5 detik agar tidak pernah tersembunyi selamanya).
+
+### Halaman Perubahan
+
+Jenis perubahan dibedakan oleh teks dan bentuk label, tidak hanya warna: Baru (isi kuning), Diubah (isi biru muda), Dihapus (garis putus-putus merah), Diperbaiki (garis ganda). Tiap butir memuat lingkupnya (Web, Desktop, Web dan desktop). Rilis terbaru diberi tanda "Terbaru".
 
 ## Gerak
 

@@ -208,6 +208,7 @@
 			{/if}
 		{/if}
 		{#if resultNote}<p class="muted">{resultNote}</p>{/if}
+		{#each result.notes ?? [] as n (n)}<p class="muted">{n}</p>{/each}
 		{#if result.errors.length}
 			<ul class="errs" role="alert">
 				{#each result.errors as e (e.input)}

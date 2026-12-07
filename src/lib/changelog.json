@@ -1,0 +1,88 @@
+[
+	{
+		"version": "0.2.0",
+		"date": "2026-12-07",
+		"title": "Lebih banyak tool gambar dan PDF, tampilan aplikasi sendiri",
+		"summary": "Sembilan tool web baru untuk gambar dan PDF, tiga tool desktop baru, dan aplikasi desktop dengan tata letak ruang kerja yang terpisah dari web.",
+		"changes": [
+			{
+				"type": "baru",
+				"scope": "semua",
+				"text": "Halaman Perubahan dan nomor versi. Web menampilkannya di header dan kaki halaman, aplikasi desktop di panel kiri, bilah status, dan beranda."
+			},
+			{
+				"type": "baru",
+				"scope": "web",
+				"text": "Enam tool gambar: Ubah Ukuran (piksel, persen, atau kotak, dengan batas ukuran file), Kompres Gambar (target ukuran dalam KB), Potong Gambar (termasuk rasio pas foto 2x3, 3x4, dan 4x6), Putar dan Balik, Watermark Gambar, dan Metadata EXIF (lihat lokasi GPS lalu hapus tanpa mengubah piksel)."
+			},
+			{
+				"type": "baru",
+				"scope": "web",
+				"text": "Tiga tool PDF: Nomor Halaman (beberapa format, halaman terputar ikut benar), Watermark PDF, dan Tanda Tangan PDF (gambar, ketik, atau unggah, lalu geser ke posisi yang diinginkan)."
+			},
+			{
+				"type": "baru",
+				"scope": "desktop",
+				"text": "Tiga tool desktop: Ubah Ukuran Massal (ImageMagick), Ekstrak Gambar dari PDF (poppler), dan Perbaiki dan Optimalkan PDF (qpdf)."
+			},
+			{
+				"type": "diubah",
+				"scope": "desktop",
+				"text": "Word, Excel, PPT ke PDF kini bisa banyak file sekaligus dan hasilnya disimpan ke satu folder. Sebelumnya hanya satu file dengan dialog simpan."
+			},
+			{
+				"type": "diubah",
+				"scope": "desktop",
+				"text": "Tampilan aplikasi punya tata letak sendiri: panel kiri berisi pencarian (Ctrl K) dan daftar tool per kategori, beranda berisi file, tool terakhir dipakai, status program, dan perubahan terbaru, serta bilah status di bawah. Di layar sempit panel kiri menjadi menu."
+			},
+			{
+				"type": "diubah",
+				"scope": "semua",
+				"text": "Kategori PDF dan Dokumen dipecah menjadi PDF dan Dokumen Office. Kategori gambar ditata ulang untuk tool yang bertambah."
+			},
+			{
+				"type": "dihapus",
+				"scope": "desktop",
+				"text": "Hero promosi dan bagian penjelasan privasi tidak lagi tampil di aplikasi desktop. Keduanya tetap ada di web."
+			},
+			{
+				"type": "diperbaiki",
+				"scope": "desktop",
+				"text": "Aplikasi tidak lagi menutup sendiri saat berpindah halaman lewat tautan di dalam aplikasi, misalnya dari hasil pencarian atau dari pilihan tool setelah memilih file."
+			}
+		]
+	},
+	{
+		"version": "0.1.0",
+		"date": "2026-12-07",
+		"title": "Rilis pertama: situs web dan aplikasi desktop Linux",
+		"summary": "Versi pertama yang diberi nomor. Situs web dengan tool yang berjalan di browser, dan aplikasi desktop Linux dengan tool yang memakai program di komputer.",
+		"changes": [
+			{
+				"type": "baru",
+				"scope": "web",
+				"text": "25 tool yang berjalan sepenuhnya di browser: konversi gambar dan OCR, gabung, pisah, dan atur halaman PDF, konversi data, Markdown, audio, video, subtitle, QR code, hash, dan utilitas lain. File tidak diunggah ke server."
+			},
+			{
+				"type": "baru",
+				"scope": "desktop",
+				"text": "Aplikasi desktop Linux dalam bentuk AppImage, deb, dan rpm."
+			},
+			{
+				"type": "baru",
+				"scope": "desktop",
+				"text": "Delapan tool desktop yang memakai program sistem: Word, Excel, PPT ke PDF, Konversi Dokumen, PDF ke Word, Kompres PDF, Kunci dan Buka Kunci PDF, PDF ke Gambar Resolusi Tinggi, Konversi Gambar Lengkap, serta Video dan Audio Cepat."
+			},
+			{
+				"type": "baru",
+				"scope": "desktop",
+				"text": "Proses panjang menampilkan progres dan bisa dibatalkan. Program yang belum terpasang dijelaskan lengkap dengan nama paketnya."
+			},
+			{
+				"type": "baru",
+				"scope": "semua",
+				"text": "Tema terang dan gelap, serta pencarian tool di beranda."
+			}
+		]
+	}
+]

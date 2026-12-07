@@ -532,3 +532,8 @@ fieldset {
 	margin: 0;
 	min-width: 0;
 }
+
+/* Aplikasi desktop: halaman prerender berisi tata letak web, jadi tahan sampai tata letak aplikasi terpasang. */
+html[data-platform='desktop']:not([data-ready]) body {
+	visibility: hidden;
+}

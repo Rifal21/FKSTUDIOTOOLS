@@ -9,6 +9,14 @@
 			(function () {
 				var root = document.documentElement;
 				root.classList.add('js');
+				// Aplikasi desktop memakai tata letak lain dari HTML prerender: sembunyikan halaman sampai
+				// tata letak yang benar terpasang, dengan batas waktu agar tidak pernah tersembunyi selamanya.
+				if ('__TAURI_INTERNALS__' in window) {
+					root.dataset.platform = 'desktop';
+					setTimeout(function () {
+						root.dataset.ready = '';
+					}, 1500);
+				}
 				try {
 					var t = localStorage.getItem('fk-theme');
 					if (t !== 'light' && t !== 'dark') {

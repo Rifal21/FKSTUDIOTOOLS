@@ -5,17 +5,18 @@
 
 <NativeJob
 	engines={['libreoffice']}
-	command="document_convert"
+	command="documents_to_pdf"
 	extensions={OFFICE_EXT}
-	output="save"
-	saveExt="pdf"
-	options={() => ({ target: 'pdf' })}
+	multiple
+	output="folder"
+	noun="dokumen"
 	pickLabel="Pilih dokumen"
 	actionLabel="Ubah ke PDF"
 	busyLabel="Mengubah ke PDF…"
 />
 <p class="muted">
-	Mendukung Word, Excel, PowerPoint, dan format LibreOffice. Hasil mengikuti tata letak yang dibaca
-	LibreOffice, jadi dokumen dengan huruf khusus bisa tampil sedikit berbeda dari di Microsoft
-	Office.
+	Bisa memilih banyak dokumen sekaligus, hasilnya disimpan ke folder yang kamu pilih tanpa menimpa
+	file yang sudah ada. Mendukung Word, Excel, PowerPoint, dan format LibreOffice. Hasil mengikuti
+	tata letak yang dibaca LibreOffice, jadi dokumen dengan huruf khusus bisa tampil sedikit berbeda
+	dari di Microsoft Office.
 </p>

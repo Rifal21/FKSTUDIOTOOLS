@@ -4,6 +4,8 @@ import { bytesToBlob, readBytes } from './file';
 export interface OutFile {
 	name: string;
 	blob: Blob;
+	/** Keterangan singkat yang ditampilkan di samping hasil, mis. "Turun 42%". */
+	note?: string;
 }
 
 /** Nama unik di dalam ZIP: foto.png, foto (2).png, ... */

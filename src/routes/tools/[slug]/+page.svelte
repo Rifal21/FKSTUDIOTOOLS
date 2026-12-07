@@ -3,9 +3,10 @@
 	import { resolve } from '$app/paths';
 	import Chip from '#lib/components/Chip.svelte';
 	import ToolTile from '#lib/components/ToolTile.svelte';
+	import { rememberTool } from '#lib/desktop/recent.js';
 	import { clearPending } from '#lib/pending.js';
 	import { platform } from '#lib/platform.svelte.js';
-	import { categories, tools } from '#lib/tools/registry.js';
+	import { categories, getTool, tools } from '#lib/tools/registry.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -16,6 +17,11 @@
 	);
 
 	onDestroy(clearPending);
+
+	// Riwayat "terakhir dipakai" hanya dicatat di aplikasi desktop.
+	$effect(() => {
+		if (platform.desktop) rememberTool(data.meta.slug, (s) => !!getTool(s));
+	});
 </script>
 
 <svelte:head>
@@ -23,19 +29,19 @@
 	<meta name="description" content={data.meta.description} />
 </svelte:head>
 
-<div class="wrap page">
-	<nav class="crumb" aria-label="Navigasi">
-		<a href={resolve('/')}>Semua tool</a>
-		<span aria-hidden="true">/</span>
-		<a href="{resolve('/')}#cat-{cat.id}">{cat.name}</a>
-	</nav>
+<div class={platform.desktop ? 'page desk' : 'wrap page'}>
+	{#if !platform.desktop}<nav class="crumb" aria-label="Navigasi">
+			<a href={resolve('/')}>Semua tool</a>
+			<span aria-hidden="true">/</span>
+			<a href="{resolve('/')}#cat-{cat.id}">{cat.name}</a>
+		</nav>{/if}
 
 	<header class="th">
 		<Chip
 			from={data.meta.glyph[0]}
 			to={data.meta.glyph[1]}
 			tone={cat.id}
-			size="xl"
+			size={platform.desktop ? 'lg' : 'xl'}
 			name="chip-{data.meta.slug}"
 			auto
 		/>
@@ -51,8 +57,9 @@
 				<h2 id="only-h">Tool ini hanya ada di aplikasi desktop</h2>
 				<p>{data.meta.desktopReason}</p>
 				<p class="muted">
-					Aplikasi desktop untuk Linux sedang disiapkan. Tool lain di web tetap bisa dipakai tanpa
-					memasang apa pun.
+					Aplikasi desktop untuk Linux ada di
+					<a href="https://github.com/Rifal21/FKSTUDIOTOOLS/releases">halaman rilis GitHub</a>. Tool
+					lain di web tetap bisa dipakai tanpa memasang apa pun.
 				</p>
 			</section>
 		{:else}
@@ -60,7 +67,7 @@
 		{/if}
 	</div>
 
-	{#if related.length}
+	{#if related.length && !platform.desktop}
 		<section class="related" aria-labelledby="rel">
 			<h2 id="rel">Tool lain di {cat.name}</h2>
 			<ul>
@@ -75,6 +82,23 @@
 <style>
 	.page {
 		padding-block: 1.5rem 1rem;
+	}
+	.desk {
+		max-width: 1080px;
+		margin: 0 auto;
+		padding: clamp(1rem, 3vw, 2rem);
+	}
+	.desk .th {
+		margin-bottom: 1.1rem;
+	}
+	.desk h1 {
+		font-size: clamp(1.5rem, 3vw, 2rem);
+	}
+	.desk .desc {
+		font-size: 1rem;
+	}
+	.desk .bench {
+		border-radius: var(--r-panel);
 	}
 	.crumb {
 		display: flex;

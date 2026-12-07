@@ -1,4 +1,4 @@
-//! Tool PDF: kompres (Ghostscript), kunci dan buka kunci (qpdf), PDF ke gambar (Poppler).
+//! Tool PDF: kompres (Ghostscript), kunci, buka kunci, dan perbaiki (qpdf), PDF ke gambar dan ekstrak gambar (Poppler).
 
 use crate::common::*;
 use crate::proc::{run_ex, RunOpts};
@@ -247,7 +247,130 @@ pub fn pdf_to_images_inner(
         .iter()
         .map(|p| OutputItem { path: p.display().to_string(), bytes_in: 0, bytes_out: file_len(p) })
         .collect();
-    Ok(JobResult { outputs, errors: vec![] })
+    Ok(JobResult { outputs, ..Default::default() })
+}
+
+
+// ---------- Perbaiki dan optimalkan (qpdf) ----------
+
+pub fn pdf_repair_inner(
+    ctx: &Ctx,
+    input: &str,
+    output: &str,
+    linearize: bool,
+    compact: bool,
+) -> Result<JobResult, String> {
+    let input = check_input(input, &["pdf"])?;
+    let output = check_output(&input, output, "pdf")?;
+    let qpdf = require("qpdf")?;
+    let tmp = TempDir::new()?;
+    let produced = tmp.path().join("hasil.pdf");
+
+    let mut args: Vec<String> = Vec::new();
+    if linearize {
+        args.push("--linearize".into());
+    }
+    if compact {
+        args.extend(["--object-streams=generate".into(), "--compress-streams=y".into(), "--recompress-flate".into()]);
+    }
+    args.push(input.display().to_string());
+    args.push(produced.display().to_string());
+
+    let res = run_ex(&qpdf, &args, Duration::from_secs(600), opts(ctx))?;
+    if res.cancelled {
+        return Err(CANCELLED.into());
+    }
+    // Kode 3 = selesai dengan peringatan (qpdf menemukan dan memperbaiki sesuatu).
+    if !(matches!(res.code, Some(0) | Some(3)) && produced.is_file()) {
+        let low = res.stderr.to_lowercase();
+        return Err(if low.contains("password") {
+            "PDF ini dikunci dengan kata sandi. Buka kuncinya dulu lewat tool Kunci dan Buka Kunci PDF.".to_string()
+        } else {
+            format!("PDF ini rusak terlalu parah untuk diperbaiki. {}", tail(&res.stderr))
+        });
+    }
+    let mut result = single(finish(&produced, &input, &output)?);
+    result.notes.push(if res.code == Some(3) {
+        format!("qpdf menemukan masalah pada berkas ini dan memperbaikinya. Catatan dari qpdf: {}", tail(&res.stderr))
+    } else {
+        "Tidak ada kerusakan yang ditemukan. Struktur berkas ditulis ulang dengan rapi.".to_string()
+    });
+    Ok(result)
+}
+
+// ---------- Ekstrak gambar (Poppler: pdfimages) ----------
+
+pub fn pdf_extract_images_inner(
+    ctx: &Ctx,
+    input: &str,
+    out_dir: &str,
+    format: &str,
+    first: Option<u32>,
+    last: Option<u32>,
+) -> Result<JobResult, String> {
+    let fmt_flag = match format {
+        "original" => "-all",
+        "png" => "-png",
+        other => return Err(format!("Format tidak dikenal: {other}.")),
+    };
+    let first = first.filter(|n| *n > 0);
+    let last = last.filter(|n| *n > 0);
+    if let (Some(f), Some(l)) = (first, last) {
+        if f > l {
+            return Err("Halaman awal tidak boleh lebih besar dari halaman akhir.".into());
+        }
+    }
+    let input = check_input(input, &["pdf"])?;
+    let out_dir = check_dir(out_dir)?;
+    let pdfimages = require_sibling("poppler", "pdfimages")?;
+
+    let stem = input.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "dokumen".into());
+    let sub = unique_dir(&out_dir, &format!("{stem}-gambar-tersemat"));
+    fs::create_dir_all(&sub).map_err(|e| format!("Tidak bisa membuat folder hasil: {e}"))?;
+    let cleanup = |sub: &Path| {
+        let _ = fs::remove_dir_all(sub);
+    };
+
+    let mut args = vec![fmt_flag.to_string()];
+    if let Some(f) = first {
+        args.extend(["-f".into(), f.to_string()]);
+    }
+    if let Some(l) = last {
+        args.extend(["-l".into(), l.to_string()]);
+    }
+    args.push(input.display().to_string());
+    args.push(sub.join("gambar").display().to_string());
+
+    let res = match run_ex(&pdfimages, &args, Duration::from_secs(900), opts(ctx)) {
+        Ok(r) => r,
+        Err(e) => {
+            cleanup(&sub);
+            return Err(e);
+        }
+    };
+    if res.cancelled {
+        cleanup(&sub);
+        return Err(CANCELLED.into());
+    }
+    if !res.success() {
+        cleanup(&sub);
+        return Err(format!("Poppler gagal membaca PDF ini. {}", tail(&res.stderr)));
+    }
+    let mut files: Vec<_> = fs::read_dir(&sub)
+        .map_err(|e| e.to_string())?
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.is_file())
+        .collect();
+    files.sort();
+    if files.is_empty() {
+        cleanup(&sub);
+        return Err("PDF ini tidak berisi gambar tersemat. Halaman hasil scan atau grafik vektor tidak dihitung sebagai gambar. Untuk halaman utuh, pakai PDF ke Gambar.".into());
+    }
+    let outputs = files
+        .iter()
+        .map(|p| OutputItem { path: p.display().to_string(), bytes_in: 0, bytes_out: file_len(p) })
+        .collect();
+    Ok(JobResult { outputs, ..Default::default() })
 }
 
 #[tauri::command]
@@ -296,6 +419,39 @@ pub async fn pdf_to_images(
     blocking(move || {
         let ctx = Ctx::new(app, job_id);
         pdf_to_images_inner(&ctx, &input, &out_dir, &format, dpi, first, last)
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn pdf_repair(
+    app: AppHandle,
+    input: String,
+    output: String,
+    linearize: bool,
+    compact: bool,
+    job_id: Option<String>,
+) -> Result<JobResult, String> {
+    blocking(move || {
+        let ctx = Ctx::new(app, job_id);
+        pdf_repair_inner(&ctx, &input, &output, linearize, compact)
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn pdf_extract_images(
+    app: AppHandle,
+    input: String,
+    out_dir: String,
+    format: String,
+    first: Option<u32>,
+    last: Option<u32>,
+    job_id: Option<String>,
+) -> Result<JobResult, String> {
+    blocking(move || {
+        let ctx = Ctx::new(app, job_id);
+        pdf_extract_images_inner(&ctx, &input, &out_dir, &format, first, last)
     })
     .await
 }
@@ -486,5 +642,114 @@ mod tests {
         assert_eq!(r2.outputs.len(), 1);
         assert_ne!(Path::new(&r2.outputs[0].path).parent().unwrap(), folder);
         assert!(folder.is_dir());
+    }
+
+    fn magick() -> Option<std::path::PathBuf> {
+        find_engine("imagemagick")
+    }
+
+    #[test]
+    fn repair_rebuilds_a_pdf_with_a_broken_index_and_says_so() {
+        if find_engine("qpdf").is_none() || find_engine("ghostscript").is_none() {
+            return;
+        }
+        let t = TempDir::new().unwrap();
+        let good = make_pdf(t.path());
+        // Rusak: tabel referensi silang diarahkan ke tempat yang salah.
+        let mut bytes = fs::read(&good).unwrap();
+        let at = bytes.windows(9).rposition(|w| w == b"startxref").unwrap() + 10;
+        for b in bytes[at..].iter_mut().take_while(|b| b.is_ascii_digit()) {
+            *b = b'9';
+        }
+        let broken = t.path().join("rusak.pdf");
+        fs::write(&broken, &bytes).unwrap();
+        assert!(!qpdf_check(&broken, None), "berkas contoh seharusnya rusak");
+
+        let out = t.path().join("baik.pdf");
+        let r = pdf_repair_inner(&Ctx::detached(), broken.to_str().unwrap(), out.to_str().unwrap(), false, false).unwrap();
+        assert!(qpdf_check(&out, None), "hasil harus lolos qpdf --check");
+        assert!(r.notes[0].contains("memperbaikinya"), "{:?}", r.notes);
+    }
+
+    #[test]
+    fn repair_of_a_healthy_pdf_reports_nothing_wrong_and_can_linearize() {
+        if find_engine("qpdf").is_none() || find_engine("ghostscript").is_none() {
+            return;
+        }
+        let t = TempDir::new().unwrap();
+        let good = make_pdf(t.path());
+        let out = t.path().join("cepat.pdf");
+        let r = pdf_repair_inner(&Ctx::detached(), good.to_str().unwrap(), out.to_str().unwrap(), true, true).unwrap();
+        assert!(r.notes[0].contains("Tidak ada kerusakan"), "{:?}", r.notes);
+        assert!(fs::read(&out).unwrap().windows(11).any(|w| w == b"/Linearized"), "harus terlinearisasi");
+        assert!(qpdf_check(&out, None));
+    }
+
+    #[test]
+    fn repair_refuses_to_overwrite_the_source() {
+        if find_engine("qpdf").is_none() || find_engine("ghostscript").is_none() {
+            return;
+        }
+        let t = TempDir::new().unwrap();
+        let good = make_pdf(t.path());
+        let e = pdf_repair_inner(&Ctx::detached(), good.to_str().unwrap(), good.to_str().unwrap(), false, false).unwrap_err();
+        assert!(e.contains("menimpa"), "{e}");
+    }
+
+    fn pdf_with_image(dir: &Path) -> Option<std::path::PathBuf> {
+        let m = magick()?;
+        let jpg = dir.join("foto.jpg");
+        let pdf = dir.join("berfoto.pdf");
+        let r = run(&m, &["-size".into(), "64x48".into(), "gradient:red-blue".into(), jpg.display().to_string()], Duration::from_secs(30)).ok()?;
+        if !r.success() {
+            return None;
+        }
+        let r = run(&m, &[jpg.display().to_string(), pdf.display().to_string()], Duration::from_secs(30)).ok()?;
+        (r.success() && pdf.is_file()).then_some(pdf)
+    }
+
+    #[test]
+    fn extract_images_keeps_the_original_jpeg_or_converts_to_png() {
+        if find_engine("poppler").is_none() {
+            return;
+        }
+        let t = TempDir::new().unwrap();
+        let Some(pdf) = pdf_with_image(t.path()) else { return };
+        let out = t.path().join("o");
+        fs::create_dir(&out).unwrap();
+        let ctx = Ctx::detached();
+
+        let r = pdf_extract_images_inner(&ctx, pdf.to_str().unwrap(), out.to_str().unwrap(), "original", None, None).unwrap();
+        assert_eq!(r.outputs.len(), 1);
+        let first = &r.outputs[0].path;
+        assert!(first.ends_with(".jpg"), "gambar JPEG harus tetap JPEG: {first}");
+        assert!(fs::read(first).unwrap().starts_with(&[0xFF, 0xD8]));
+
+        let r = pdf_extract_images_inner(&ctx, pdf.to_str().unwrap(), out.to_str().unwrap(), "png", None, None).unwrap();
+        assert!(r.outputs[0].path.ends_with(".png"));
+        assert!(fs::read(&r.outputs[0].path).unwrap().starts_with(b"\x89PNG"));
+        // Dua proses ke folder yang sama membuat dua subfolder, tidak saling timpa.
+        assert_eq!(fs::read_dir(&out).unwrap().count(), 2);
+    }
+
+    #[test]
+    fn extract_images_from_a_text_only_pdf_explains_instead_of_producing_nothing() {
+        if find_engine("poppler").is_none() || find_engine("ghostscript").is_none() {
+            return;
+        }
+        let t = TempDir::new().unwrap();
+        let pdf = make_pdf(t.path());
+        let out = t.path().join("o");
+        fs::create_dir(&out).unwrap();
+        let e = pdf_extract_images_inner(&Ctx::detached(), pdf.to_str().unwrap(), out.to_str().unwrap(), "original", None, None).unwrap_err();
+        assert!(e.contains("tidak berisi gambar"), "{e}");
+        assert_eq!(fs::read_dir(&out).unwrap().count(), 0, "folder kosong tidak boleh ditinggalkan");
+    }
+
+    #[test]
+    fn extract_images_rejects_bad_arguments() {
+        let c = Ctx::detached();
+        assert!(pdf_extract_images_inner(&c, "/a.pdf", "/tmp", "gif", None, None).unwrap_err().contains("tidak dikenal"));
+        assert!(pdf_extract_images_inner(&c, "/a.pdf", "/tmp", "png", Some(5), Some(2)).unwrap_err().contains("Halaman awal"));
     }
 }

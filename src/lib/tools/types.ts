@@ -1,6 +1,6 @@
 import type { Component } from 'svelte';
 
-export type CategoryId = 'image' | 'pdf' | 'data' | 'media' | 'utility';
+export type CategoryId = 'image' | 'pdf' | 'document' | 'data' | 'media' | 'utility';
 
 /** Susunan tile di beranda; dipilih mengikuti jumlah dan sifat isi tiap kategori. */
 export type TileLayout = 'feature' | 'grid' | 'rows' | 'blocks' | 'compact';
@@ -27,5 +27,7 @@ export interface ToolDefinition {
 	desktopOnly?: boolean;
 	/** Alasan tool ini tidak bisa di web, ditampilkan di halaman web. Wajib bila desktopOnly. */
 	desktopReason?: string;
+	/** id program sistem yang dipakai tool desktop (libreoffice, ghostscript, qpdf, ffmpeg, imagemagick, poppler). */
+	engines?: string[];
 	load: () => Promise<{ default: Component }>;
 }

@@ -35,6 +35,8 @@ pub struct ItemError {
 pub struct JobResult {
     pub outputs: Vec<OutputItem>,
     pub errors: Vec<ItemError>,
+    /// Catatan untuk pengguna yang bukan galat, mis. "berkas ini diperbaiki".
+    pub notes: Vec<String>,
 }
 
 static JOBS: LazyLock<Mutex<HashMap<String, Arc<AtomicBool>>>> =
@@ -118,6 +120,21 @@ pub fn require(id: &str) -> Result<PathBuf, String> {
             install_hint(id)
         )
     })
+}
+
+/// Program pendamping di folder yang sama dengan program utama, mis. `pdfimages` di samping `pdftoppm`.
+pub fn require_sibling(id: &str, bin: &str) -> Result<PathBuf, String> {
+    let main = require(id)?;
+    main.parent()
+        .map(|d| d.join(bin))
+        .filter(|p| p.is_file())
+        .ok_or_else(|| {
+            format!(
+                "{bin} tidak ditemukan di samping {}. Pasang ulang paketnya: {}",
+                display_name(id),
+                install_hint(id)
+            )
+        })
 }
 
 pub fn ext_of(p: &Path) -> String {
@@ -230,7 +247,7 @@ pub fn finish(tmp_file: &Path, input: &Path, output: &Path) -> Result<OutputItem
 }
 
 pub fn single(item: OutputItem) -> JobResult {
-    JobResult { outputs: vec![item], errors: vec![] }
+    JobResult { outputs: vec![item], ..Default::default() }
 }
 
 /// Potong keluaran galat program menjadi ekor yang layak ditampilkan.

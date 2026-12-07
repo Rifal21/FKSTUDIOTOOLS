@@ -2,7 +2,7 @@
 
 Kumpulan konverter dan utilitas file yang berjalan **sepenuhnya di browser**. File pengguna tidak diunggah ke server mana pun.
 
-Dibangun dengan SvelteKit 3 + TypeScript, dirilis sebagai situs statis (`adapter-static`), dan disiapkan agar nanti bisa dibungkus Tauri untuk Windows dan Linux.
+Dibangun dengan SvelteKit 3 + TypeScript, dirilis sebagai situs statis (`adapter-static`), dan dibungkus Tauri 2 sebagai aplikasi desktop Linux. Versi saat ini 0.2.0, riwayat perubahannya ada di [CHANGELOG.md](CHANGELOG.md) dan di halaman `/rilis` (web maupun aplikasi).
 
 ## Menjalankan
 
@@ -11,30 +11,39 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-| Perintah          | Fungsi                                        |
-| ----------------- | --------------------------------------------- |
-| `npm run dev`     | Server development                            |
-| `npm run build`   | Build produksi ke `build/` (situs statis)     |
-| `npm run preview` | Jalankan hasil build di http://localhost:4173 |
-| `npm run check`   | Type-check (svelte-check)                     |
-| `npm run lint`    | Prettier + ESLint (type-aware)                |
-| `npm test`        | Unit test (Vitest)                            |
+| Perintah            | Fungsi                                                  |
+| ------------------- | ------------------------------------------------------- |
+| `npm run dev`       | Server development                                      |
+| `npm run build`     | Build produksi ke `build/` (situs statis)               |
+| `npm run preview`   | Jalankan hasil build di http://localhost:4173           |
+| `npm run check`     | Type-check (svelte-check)                               |
+| `npm run lint`      | Prettier + ESLint (type-aware)                          |
+| `npm test`          | Unit test (Vitest)                                      |
+| `npm run changelog` | Buat ulang `CHANGELOG.md` dari `src/lib/changelog.json` |
 
 `predev` dan `prebuild` otomatis menyalin core FFmpeg (~32 MB) dari `node_modules` ke `static/ffmpeg/` lewat [scripts/copy-ffmpeg.mjs](scripts/copy-ffmpeg.mjs). Folder itu di-gitignore.
 
 ## Daftar tool
 
-| Kategori      | Tool                                                                                  |
-| ------------- | ------------------------------------------------------------------------------------- |
-| Gambar        | Konversi gambar (PNG/JPG/WebP, resize, kualitas), OCR (Indonesia + Inggris)           |
-| PDF           | Gabung, pisah, atur halaman (putar/hapus/urut), PDF ↔ gambar, PDF → teks              |
-| Data & Teks   | CSV/TSV/JSON/YAML/XLSX, rapikan JSON, Markdown → HTML/PDF, bandingkan teks, alat teks |
-| Audio & Video | Konversi audio, konversi/kompres video, video → GIF, konversi subtitle (SRT ↔ VTT)    |
-| Utilitas      | QR generator & reader, Base64, URL encode, hash (MD5/SHA), UUID, warna, satuan        |
+| Kategori      | Tool di web                                                                                                                                                                                              |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gambar        | Konversi (PNG/JPG/WebP), ubah ukuran, kompres (atur kualitas atau target KB), potong (rasio pas foto), putar dan balik, watermark, metadata EXIF (lihat dan hapus lokasi GPS), OCR (Indonesia + Inggris) |
+| PDF           | Gabung, pisah, atur halaman, PDF ↔ gambar, PDF → teks, nomor halaman, watermark, tanda tangan (gambar, ketik, atau unggah)                                                                               |
+| Data & Teks   | CSV/TSV/JSON/YAML/XLSX, rapikan JSON, Markdown → HTML/PDF, bandingkan teks, alat teks                                                                                                                    |
+| Audio & Video | Konversi audio, konversi/kompres video, video → GIF, konversi subtitle (SRT ↔ VTT)                                                                                                                       |
+| Utilitas      | QR generator & reader, Base64, URL encode, hash (MD5/SHA), UUID, warna, satuan                                                                                                                           |
+
+Kategori Dokumen Office (Word, Excel, PPT ke PDF, konversi dokumen, PDF ke Word) hanya ada di aplikasi desktop. Total 45 tool: 34 di web, ditambah 11 yang khusus desktop.
+
+## Versi dan changelog
+
+Satu sumber: [src/lib/changelog.json](src/lib/changelog.json). Tiap rilis punya tanggal, judul, ringkasan, dan daftar perubahan bertipe `baru`, `diubah`, `dihapus`, atau `diperbaiki`, dengan lingkup `web`, `desktop`, atau `semua`. Dari sana dibuat halaman `/rilis` (ada di web dan di aplikasi) dan `CHANGELOG.md` (`npm run changelog`). Spec `changelog.spec.ts` memastikan nomor versi di `package.json`, `Cargo.toml`, dan `tauri.conf.json` sama dengan rilis terbaru dan `CHANGELOG.md` tidak basi. Nomor versi tampil di header dan kaki web, serta di panel kiri, bilah status, dan beranda aplikasi (`__APP_VERSION__` diisi Vite dari `package.json`).
+
+Rilis baru: tambahkan entri di paling atas `changelog.json`, naikkan versi di tiga berkas di atas, jalankan `npm run changelog`.
 
 ## Aplikasi desktop (Linux)
 
-Cangkang [Tauri 2](https://tauri.app) di `src-tauri/` membungkus situs yang sama dan menambah tool yang tidak bisa jalan di browser. Tool khusus desktop menandai dirinya dengan `desktopOnly: true` di registry. Di web ia tampil dengan label "Aplikasi desktop" dan halamannya menjelaskan alasannya, bukan alat yang pura-pura berfungsi.
+Cangkang [Tauri 2](https://tauri.app) di `src-tauri/` membungkus situs yang sama dan menambah tool yang tidak bisa jalan di browser. Tata letaknya berbeda dari web: ruang kerja dengan panel kiri (pencarian Ctrl K dan daftar tool per kategori), beranda berisi mulai dari file, tool terakhir dipakai, pintasan, status program, dan perubahan terbaru, serta bilah status di bawah. Tanpa hero promosi dan tanpa bagian privasi. Di bawah 900px panel kiri menjadi menu. Kodenya di `src/lib/desktop/`; `+layout.svelte` memilih antara `AppShell` dan tampilan web berdasarkan `platform.desktop`. Tool khusus desktop menandai dirinya dengan `desktopOnly: true` di registry. Di web ia tampil dengan label "Aplikasi desktop" dan halamannya menjelaskan alasannya, bukan alat yang pura-pura berfungsi.
 
 | Perintah                | Fungsi                                                 |
 | ----------------------- | ------------------------------------------------------ |
@@ -48,16 +57,21 @@ Prasyarat build di Arch: `rust`, `webkit2gtk-4.1`, `gtk3`, `libsoup3`. Di Debian
 
 Tool desktop tidak membawa mesinnya sendiri. Ia memanggil program yang terpasang di komputer pengguna dan memeriksanya dulu, sehingga yang belum terpasang tampil sebagai pesan yang jelas (lengkap dengan nama paketnya), bukan galat samar.
 
-| Tool                          | Program              | Perintah Rust                       |
-| ----------------------------- | -------------------- | ----------------------------------- |
-| Word, Excel, PPT ke PDF       | LibreOffice          | `document_convert` (tujuan PDF)     |
-| Konversi Dokumen              | LibreOffice          | `document_convert`                  |
-| PDF ke Word                   | LibreOffice          | `pdf_to_word`                       |
-| Kompres PDF                   | Ghostscript          | `pdf_compress`                      |
-| Kunci dan buka kunci PDF      | qpdf                 | `pdf_protect`                       |
-| PDF ke gambar resolusi tinggi | poppler (`pdftoppm`) | `pdf_to_images`                     |
-| Konversi Gambar Lengkap       | ImageMagick          | `image_convert`                     |
-| Video dan Audio Cepat         | ffmpeg               | `media_convert` (progres dan batal) |
+| Tool                          | Program               | Perintah Rust                       |
+| ----------------------------- | --------------------- | ----------------------------------- |
+| Word, Excel, PPT ke PDF       | LibreOffice           | `documents_to_pdf` (banyak file)    |
+| Konversi Dokumen              | LibreOffice           | `document_convert`                  |
+| PDF ke Word                   | LibreOffice           | `pdf_to_word`                       |
+| Kompres PDF                   | Ghostscript           | `pdf_compress`                      |
+| Kunci dan buka kunci PDF      | qpdf                  | `pdf_protect`                       |
+| Perbaiki dan optimalkan PDF   | qpdf                  | `pdf_repair`                        |
+| PDF ke gambar resolusi tinggi | poppler (`pdftoppm`)  | `pdf_to_images`                     |
+| Ekstrak gambar dari PDF       | poppler (`pdfimages`) | `pdf_extract_images`                |
+| Konversi Gambar Lengkap       | ImageMagick           | `image_convert`                     |
+| Ubah Ukuran Massal            | ImageMagick           | `image_resize`                      |
+| Video dan Audio Cepat         | ffmpeg                | `media_convert` (progres dan batal) |
+
+Program yang dipakai tiap tool dicatat di registry (`engines`), sehingga beranda aplikasi bisa menjelaskan tool mana yang terdampak bila sebuah program belum terpasang.
 
 Proses panjang melaporkan kemajuan lewat event `job-progress` dan bisa dihentikan dengan perintah `cancel_job`.
 
@@ -77,6 +91,9 @@ Catatan teknis:
 src/lib/tools/registry.ts     daftar semua tool (metadata + loader komponen)
 src/lib/tools/<kategori>/     logika murni (*.ts, ada *.spec.ts) + komponen UI (*.svelte)
 src/lib/components/           DropZone, ResultList, FileOrderList, MediaPanel, ...
+src/lib/desktop/              tata letak aplikasi: AppShell, Sidebar, DesktopHome, status program
+src/lib/home/WebHome.svelte   beranda web (hero, direktori, privasi)
+src/lib/changelog.json        sumber catatan perubahan; halaman src/routes/rilis/
 src/lib/engines/ffmpeg.ts     pemuat FFmpeg WASM (singleton, bisa dibatalkan)
 src/routes/tools/[slug]/      satu halaman statis per tool (SEO)
 ```

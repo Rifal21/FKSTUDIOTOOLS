@@ -1,6 +1,6 @@
 [package]
 name = "fkstudio-tools"
-version = "0.1.0"
+version = "0.2.0"
 description = "FKStudio Tools: konverter file yang berjalan di perangkatmu"
 edition = "2021"
 rust-version = "1.80"

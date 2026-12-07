@@ -50,7 +50,7 @@
 
 {#if parts.length}
 	<p aria-live="polite" class="muted">
-		{#if same}Kedua teks identik.{:else}<span class="ins-t">+{stats.added}</span> ·
+		{#if same}Kedua teks identik.{:else}<span class="ins-t">+{stats.added}</span>,
 			<span class="del-t">−{stats.removed}</span>
 			{unit}{/if}
 	</p>

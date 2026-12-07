@@ -6,6 +6,7 @@ import {
 	dirName,
 	extOf,
 	joinPath,
+	shortVersion,
 	swapExtension
 } from './platform.js';
 
@@ -56,5 +57,25 @@ describe('platform helpers', () => {
 		expect(describeResult({ outputs: [], errors: [err] }, 'gambar')).toBe(
 			'Tidak ada gambar yang berhasil diproses.'
 		);
+	});
+});
+
+describe('shortVersion', () => {
+	it('memangkas baris versi panjang menjadi nama dan nomor', () => {
+		expect(
+			shortVersion(
+				'Version: ImageMagick 7.1.2-36 Q16-HDRI x86_64 983df25e4:20261116 https://imagemagick.org'
+			)
+		).toBe('ImageMagick 7.1.2-36');
+		expect(shortVersion('ffmpeg version n9.1 Copyright (c) 2000-2026 the FFmpeg developers')).toBe(
+			'ffmpeg version n9.1'
+		);
+		expect(shortVersion('LibreOffice 26.2.7.3 620(Build:3)')).toBe('LibreOffice 26.2.7.3');
+		expect(shortVersion('qpdf version 12.4.2')).toBe('qpdf version 12.4.2');
+		expect(shortVersion('10.08.0')).toBe('10.08.0');
+	});
+	it('kosong tetap kosong', () => {
+		expect(shortVersion(null)).toBe('');
+		expect(shortVersion('')).toBe('');
 	});
 });

@@ -107,6 +107,10 @@
 		background: var(--surface);
 		color: var(--text);
 	}
+	.document {
+		background: var(--sky-deep);
+		color: var(--text);
+	}
 	.utility {
 		background: var(--surface-2);
 		color: var(--text);
