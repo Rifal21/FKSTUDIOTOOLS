@@ -2,6 +2,19 @@
 
 Catatan perubahan FKStudio Tools. Berkas ini dibuat otomatis dari `src/lib/changelog.json`; ubah sumbernya, lalu jalankan `npm run changelog`.
 
+## 0.3.0 (2026-12-07)
+
+**Hapus latar gambar.** Tool baru untuk membuang latar belakang foto langsung di perangkat, tanpa mengunggah gambar.
+
+### Baru
+
+- Web dan desktop: Hapus Latar Gambar: ubah foto jadi PNG transparan atau ganti latarnya dengan putih, merah, biru (latar pas foto), atau warna pilihan sendiri. Ada dua pilihan ketelitian, Cepat (unduhan 4,6 MB) dan Teliti (46 MB, tepi rambut dan bulu lebih rapi).
+- Web dan desktop: Berkas model diunduh sekali saat tool pertama dipakai, lalu tersimpan di perangkat dan bisa dipakai tanpa internet. Setiap berkas diperiksa keasliannya dengan SHA-256 sebelum dijalankan. Gambarmu tidak pernah diunggah.
+
+### Diubah
+
+- Desktop: Aplikasi desktop kini boleh mengunduh model dari huggingface.co. Hanya alamat itu yang ditambahkan ke daftar situs yang diizinkan.
+
 ## 0.2.2 (2026-12-07)
 
 **Rilis otomatis di GitHub.** Perbaikan pada proses pembuatan installer otomatis, tanpa perubahan fitur di web maupun aplikasi dibanding 0.2.1.

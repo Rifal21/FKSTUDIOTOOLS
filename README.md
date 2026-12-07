@@ -21,19 +21,23 @@ npm run dev          # http://localhost:5173
 | `npm test`          | Unit test (Vitest)                                      |
 | `npm run changelog` | Buat ulang `CHANGELOG.md` dari `src/lib/changelog.json` |
 
-`predev` dan `prebuild` otomatis menyalin core FFmpeg (~32 MB) dari `node_modules` ke `static/ffmpeg/` lewat [scripts/copy-ffmpeg.mjs](scripts/copy-ffmpeg.mjs). Folder itu di-gitignore.
+`predev` dan `prebuild` otomatis menyalin core FFmpeg (~32 MB) ke `static/ffmpeg/` dan mesin ONNX (~15 MB) ke `static/ort/` dari `node_modules` lewat [scripts/copy-assets.mjs](scripts/copy-assets.mjs). Kedua folder itu di-gitignore.
 
 ## Daftar tool
 
-| Kategori      | Tool di web                                                                                                                                                                                              |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Gambar        | Konversi (PNG/JPG/WebP), ubah ukuran, kompres (atur kualitas atau target KB), potong (rasio pas foto), putar dan balik, watermark, metadata EXIF (lihat dan hapus lokasi GPS), OCR (Indonesia + Inggris) |
-| PDF           | Gabung, pisah, atur halaman, PDF ↔ gambar, PDF → teks, nomor halaman, watermark, tanda tangan (gambar, ketik, atau unggah)                                                                               |
-| Data & Teks   | CSV/TSV/JSON/YAML/XLSX, rapikan JSON, Markdown → HTML/PDF, bandingkan teks, alat teks                                                                                                                    |
-| Audio & Video | Konversi audio, konversi/kompres video, video → GIF, konversi subtitle (SRT ↔ VTT)                                                                                                                       |
-| Utilitas      | QR generator & reader, Base64, URL encode, hash (MD5/SHA), UUID, warna, satuan                                                                                                                           |
+| Kategori      | Tool di web                                                                                                                                                                                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gambar        | Konversi (PNG/JPG/WebP), ubah ukuran, kompres (atur kualitas atau target KB), potong (rasio pas foto), putar dan balik, watermark, metadata EXIF (lihat dan hapus lokasi GPS), hapus latar (PNG transparan atau latar merah, biru, warna lain), OCR (Indonesia + Inggris) |
+| PDF           | Gabung, pisah, atur halaman, PDF ↔ gambar, PDF → teks, nomor halaman, watermark, tanda tangan (gambar, ketik, atau unggah)                                                                                                                                                |
+| Data & Teks   | CSV/TSV/JSON/YAML/XLSX, rapikan JSON, Markdown → HTML/PDF, bandingkan teks, alat teks                                                                                                                                                                                     |
+| Audio & Video | Konversi audio, konversi/kompres video, video → GIF, konversi subtitle (SRT ↔ VTT)                                                                                                                                                                                        |
+| Utilitas      | QR generator & reader, Base64, URL encode, hash (MD5/SHA), UUID, warna, satuan                                                                                                                                                                                            |
 
-Kategori Dokumen Office (Word, Excel, PPT ke PDF, konversi dokumen, PDF ke Word) hanya ada di aplikasi desktop. Total 45 tool: 34 di web, ditambah 11 yang khusus desktop.
+Kategori Dokumen Office (Word, Excel, PPT ke PDF, konversi dokumen, PDF ke Word) hanya ada di aplikasi desktop. Total 46 tool: 35 di web, ditambah 11 yang khusus desktop.
+
+### Hapus latar gambar
+
+Berjalan di browser dengan [ONNX Runtime Web](https://onnxruntime.ai) (MIT), mesin WASM-nya (~15 MB) di-host sendiri di `static/ort/`. Modelnya tidak ikut paket: diunduh dari Hugging Face saat pertama dipakai, disimpan di Cache API perangkat, dan diperiksa SHA-256-nya sebelum dijalankan. Alamat model dikunci ke revisi commit dan hash-nya ada di [bgremove.ts](src/lib/tools/image/bgremove.ts). Dua pilihan: Cepat (U2-Netp, 4,6 MB, 320 px) dan Teliti (IS-Net general use int8, 46 MB, 1024 px), keduanya Apache-2.0. Model RMBG dan paket yang berlisensi AGPL atau nonkomersial sengaja tidak dipakai karena proyek ini GPL-2.0-or-later. Inferensi jalan di Web Worker (`bgremove.worker.ts`), pra dan pasca pemrosesan murni ada di `bgremove.ts` supaya bisa diuji. CSP aplikasi desktop mengizinkan `huggingface.co` dan `*.hf.co` untuk unduhan model.
 
 ## Versi dan changelog
 

@@ -133,6 +133,16 @@ export const ICONS = {
 			[16, 9]
 		]
 	},
+	cutout: {
+		soft: ['M7 19a5 5 0 0 1 10 0z'],
+		ring: [[12, 10, 2.6]],
+		d: [
+			'M4 8V5a1 1 0 0 1 1-1h3',
+			'M16 4h3a1 1 0 0 1 1 1v3',
+			'M20 16v3a1 1 0 0 1-1 1h-3',
+			'M8 20H5a1 1 0 0 1-1-1v-3'
+		]
+	},
 	ruler: { soft: ['M3 8h18v8H3z'], d: ['M7 8v3', 'M11 8v4', 'M15 8v3', 'M19 8v4'] }
 } satisfies Record<string, IconShape>;
 
@@ -156,6 +166,7 @@ export const TOOL_ICON = {
 	'image-rotate': 'rotate',
 	'image-watermark': 'droplet',
 	'image-exif': 'info',
+	'image-remove-bg': 'cutout',
 	'image-converter-all': 'layers',
 	'image-resize-batch': 'layers',
 	'pdf-merge': 'merge',

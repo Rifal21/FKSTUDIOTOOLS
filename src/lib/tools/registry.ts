@@ -138,6 +138,27 @@ export const tools: ToolDefinition[] = [
 		load: () => import('./image/ImageExif.svelte')
 	},
 	{
+		slug: 'image-remove-bg',
+		name: 'Hapus Latar Gambar',
+		description:
+			'Buang latar belakang foto menjadi PNG transparan, atau ganti dengan warna polos seperti merah dan biru untuk pas foto.',
+		category: 'image',
+		keywords: [
+			'remove background',
+			'hapus latar',
+			'latar belakang',
+			'background',
+			'transparan',
+			'pas foto',
+			'cutout',
+			'potong objek',
+			'bg'
+		],
+		glyph: ['latar', 'bening'],
+		accepts: ['image/*'],
+		load: () => import('./image/BackgroundRemover.svelte')
+	},
+	{
 		slug: 'image-converter-all',
 		name: 'Konversi Gambar Lengkap',
 		description:

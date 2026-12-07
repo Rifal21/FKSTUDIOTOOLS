@@ -7,6 +7,12 @@
 		['pdf.js', 'Apache-2.0', 'PDF ke gambar dan teks'],
 		['pdf-lib', 'MIT', 'Gabung, pisah, dan atur halaman PDF'],
 		['Tesseract.js', 'Apache-2.0', 'OCR'],
+		['ONNX Runtime Web', 'MIT', 'Menjalankan model hapus latar gambar'],
+		[
+			'U2-Netp dan IS-Net (Xuebin Qin dkk.)',
+			'Apache-2.0',
+			'Model hapus latar gambar, diunduh saat pertama dipakai'
+		],
 		['jsQR', 'Apache-2.0', 'Pembaca QR code'],
 		['qrcode', 'MIT', 'Pembuat QR code'],
 		['SheetJS (xlsx)', 'Apache-2.0', 'Baca dan tulis Excel'],

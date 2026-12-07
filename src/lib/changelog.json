@@ -1,5 +1,28 @@
 [
 	{
+		"version": "0.3.0",
+		"date": "2026-12-07",
+		"title": "Hapus latar gambar",
+		"summary": "Tool baru untuk membuang latar belakang foto langsung di perangkat, tanpa mengunggah gambar.",
+		"changes": [
+			{
+				"type": "baru",
+				"scope": "semua",
+				"text": "Hapus Latar Gambar: ubah foto jadi PNG transparan atau ganti latarnya dengan putih, merah, biru (latar pas foto), atau warna pilihan sendiri. Ada dua pilihan ketelitian, Cepat (unduhan 4,6 MB) dan Teliti (46 MB, tepi rambut dan bulu lebih rapi)."
+			},
+			{
+				"type": "baru",
+				"scope": "semua",
+				"text": "Berkas model diunduh sekali saat tool pertama dipakai, lalu tersimpan di perangkat dan bisa dipakai tanpa internet. Setiap berkas diperiksa keasliannya dengan SHA-256 sebelum dijalankan. Gambarmu tidak pernah diunggah."
+			},
+			{
+				"type": "diubah",
+				"scope": "desktop",
+				"text": "Aplikasi desktop kini boleh mengunduh model dari huggingface.co. Hanya alamat itu yang ditambahkan ke daftar situs yang diizinkan."
+			}
+		]
+	},
+	{
 		"version": "0.2.2",
 		"date": "2026-12-07",
 		"title": "Rilis otomatis di GitHub",

@@ -64,8 +64,8 @@ describe('registry', () => {
 		for (const c of categories) expect(c.name + c.blurb).not.toMatch(/[—·]/);
 	});
 
-	it('jumlah tool sesuai: 34 web dan 11 desktop', () => {
-		expect(tools.filter((t) => !t.desktopOnly)).toHaveLength(34);
+	it('jumlah tool sesuai: 35 web dan 11 desktop', () => {
+		expect(tools.filter((t) => !t.desktopOnly)).toHaveLength(35);
 		expect(tools.filter((t) => t.desktopOnly)).toHaveLength(11);
 	});
 
@@ -77,6 +77,7 @@ describe('registry', () => {
 			'image-rotate',
 			'image-watermark',
 			'image-exif',
+			'image-remove-bg',
 			'pdf-page-numbers',
 			'pdf-watermark',
 			'pdf-sign',
@@ -106,7 +107,8 @@ describe('registry', () => {
 				'image-crop',
 				'image-rotate',
 				'image-watermark',
-				'image-exif'
+				'image-exif',
+				'image-remove-bg'
 			])
 		);
 	});

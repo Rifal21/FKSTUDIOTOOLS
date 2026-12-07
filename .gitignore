@@ -23,8 +23,9 @@ Thumbs.db
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
-# FFmpeg core disalin oleh scripts/copy-ffmpeg.mjs
+# WASM FFmpeg dan ONNX disalin oleh scripts/copy-assets.mjs
 /static/ffmpeg
+/static/ort
 
 # Tauri
 /src-tauri/target
