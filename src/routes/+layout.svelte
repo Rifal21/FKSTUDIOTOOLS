@@ -5,6 +5,9 @@
 	import { onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import favicon from '#lib/assets/favicon.svg';
+	import Copyright from '#lib/components/Copyright.svelte';
+	import ExternalLink from '#lib/components/ExternalLink.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import { prefersReducedMotion } from '#lib/motion.js';
 	import AppShell from '#lib/desktop/AppShell.svelte';
@@ -48,10 +51,10 @@
 				<span class="fk">FKStudio</span><span class="tools">Tools</span>
 			</a>
 			<nav class="links" aria-label="Utama">
-				<a href="{home}#direktori">Semua tool</a>
-				<a href="{home}#privasi">Privasi</a>
-				<a href={resolve('/rilis')}>Perubahan</a>
-				<a href={resolve('/lisensi')}>Lisensi</a>
+				<a href="{home}#direktori"><Icon name="grid" size={20} />Semua tool</a>
+				<a href="{home}#privasi"><Icon name="shield" size={20} />Privasi</a>
+				<a href={resolve('/rilis')}><Icon name="list" size={20} />Perubahan</a>
+				<a href={resolve('/lisensi')}><Icon name="book" size={20} />Lisensi</a>
 			</nav>
 			<a class="ver" href={resolve('/rilis')} aria-label="Versi {APP_VERSION}, lihat perubahan">
 				v{APP_VERSION}
@@ -70,15 +73,18 @@
 				<p class="foot-brand"><span class="fk">FKStudio</span><span class="tools">Tools</span></p>
 				<p class="muted">
 					Alat konversi file untuk pekerjaan sehari-hari. Aplikasi desktop untuk Linux tersedia di
-					<a href="https://github.com/Rifal21/FKSTUDIOTOOLS/releases">halaman rilis GitHub</a>.
+					<ExternalLink href="https://github.com/Rifal21/FKSTUDIOTOOLS/releases">
+						halaman rilis GitHub
+					</ExternalLink>.
 				</p>
 				<p class="muted">Versi {APP_VERSION}</p>
+				<Copyright />
 			</div>
 			<nav aria-label="Tautan kaki">
-				<a href="{home}#direktori">Semua tool</a>
-				<a href="{home}#privasi">Cara kami menjaga privasi</a>
-				<a href={resolve('/rilis')}>Perubahan dan riwayat versi</a>
-				<a href={resolve('/lisensi')}>Lisensi dan atribusi</a>
+				<a href="{home}#direktori"><Icon name="grid" size={20} />Semua tool</a>
+				<a href="{home}#privasi"><Icon name="shield" size={20} />Cara kami menjaga privasi</a>
+				<a href={resolve('/rilis')}><Icon name="list" size={20} />Perubahan dan riwayat versi</a>
+				<a href={resolve('/lisensi')}><Icon name="book" size={20} />Lisensi dan atribusi</a>
 			</nav>
 		</div>
 	</footer>
@@ -160,6 +166,7 @@
 	.links a {
 		display: inline-flex;
 		align-items: center;
+		gap: 0.45rem;
 		min-height: 44px;
 		padding: 0 0.85rem;
 		border-radius: var(--r-btn);
@@ -199,6 +206,9 @@
 		max-width: 38ch;
 		margin: 0.5rem 0 0;
 	}
+	.foot-grid :global(.copy) {
+		margin-top: 0.5rem;
+	}
 	.foot nav {
 		display: flex;
 		flex-direction: column;
@@ -206,6 +216,7 @@
 	.foot nav a {
 		display: inline-flex;
 		align-items: center;
+		gap: 0.55rem;
 		min-height: 44px;
 		font-weight: 600;
 	}

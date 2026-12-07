@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import Chip from '#lib/components/Chip.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 	import SmartDrop from '#lib/components/SmartDrop.svelte';
 	import { groupByType, latest, formatDate, versionAnchor, TYPE_LABEL } from '#lib/changelog.js';
+	import { iconForTool } from '#lib/icons.js';
 	import { getTool } from '#lib/tools/registry.js';
 	import type { ToolDefinition } from '#lib/tools/types.js';
 	import EnginePanel from './EnginePanel.svelte';
@@ -57,7 +58,7 @@
 						{#each recent as t (t.slug)}
 							<li>
 								<a class="swap-host" href={resolve('/tools/[slug]', { slug: t.slug })}>
-									<Chip from={t.glyph[0]} to={t.glyph[1]} tone={t.category} size="sm" />
+									<span class="ico"><Icon name={iconForTool(t.slug, t.category)} size={20} /></span>
 									<span>{t.name}</span>
 								</a>
 							</li>
@@ -76,7 +77,7 @@
 					{#each shortcuts as t (t.slug)}
 						<li>
 							<a class="swap-host" href={resolve('/tools/[slug]', { slug: t.slug })}>
-								<Chip from={t.glyph[0]} to={t.glyph[1]} tone={t.category} size="sm" />
+								<span class="ico"><Icon name={iconForTool(t.slug, t.category)} size={20} /></span>
 								<span>{t.name}</span>
 							</a>
 						</li>
@@ -154,6 +155,15 @@
 		color: var(--text);
 		font-weight: 700;
 		text-decoration: none;
+	}
+	.ico {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 34px;
+		height: 34px;
+		border-radius: 10px;
+		background: var(--surface-2);
 	}
 	.quick a:hover {
 		background: var(--surface-2);

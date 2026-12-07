@@ -3,7 +3,9 @@
 	import { reveal } from '#lib/actions/reveal.js';
 	import ChipStage from '#lib/components/ChipStage.svelte';
 	import SmartDrop from '#lib/components/SmartDrop.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 	import ToolTile from '#lib/components/ToolTile.svelte';
+	import { CATEGORY_ICON } from '#lib/icons.js';
 	import { categories, tools } from '#lib/tools/registry.js';
 
 	let query = $state('');
@@ -90,7 +92,11 @@
 		<nav class="rail" aria-label="Kategori">
 			{#each groups as g (g.id)}
 				<a href="#cat-{g.id}" aria-current={active === g.id ? 'true' : undefined}>
-					{g.name}<span class="n">{g.list.length}</span>
+					<Icon name={CATEGORY_ICON[g.id]} size={20} /><span class="nm">{g.name}</span><span
+						class="n"
+					>
+						{g.list.length}
+					</span>
 				</a>
 			{/each}
 		</nav>
@@ -235,7 +241,7 @@
 	.rail a {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
+		gap: 0.6rem;
 		min-height: 44px;
 		padding: 0 0.9rem;
 		border-radius: var(--r-btn);
@@ -254,6 +260,9 @@
 		background: var(--ink);
 		color: var(--on-ink);
 		transform: translateX(6px);
+	}
+	.nm {
+		flex: 1;
 	}
 	.n {
 		font-size: 0.85rem;

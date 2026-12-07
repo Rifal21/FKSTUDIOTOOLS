@@ -29,7 +29,7 @@ pub struct RunOpts {
 
 /// Di dalam AppImage, LD_LIBRARY_PATH menunjuk ke pustaka milik aplikasi. Program
 /// sistem seperti LibreOffice harus memakai pustaka sistem, jadi variabel itu dibuang.
-fn clean_env(cmd: &mut Command) {
+pub fn clean_env(cmd: &mut Command) {
     if std::env::var_os("APPIMAGE").is_some() {
         cmd.env_remove("LD_LIBRARY_PATH");
         cmd.env_remove("LD_PRELOAD");

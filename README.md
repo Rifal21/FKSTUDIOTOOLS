@@ -41,6 +41,13 @@ Satu sumber: [src/lib/changelog.json](src/lib/changelog.json). Tiap rilis punya 
 
 Rilis baru: tambahkan entri di paling atas `changelog.json`, naikkan versi di tiga berkas di atas, jalankan `npm run changelog`.
 
+### Rilis otomatis (GitHub Actions)
+
+- `.github/workflows/ci.yml`: pada setiap push ke `main` dan pull request, menjalankan lint, type-check, tes, dan build web.
+- `.github/workflows/release.yml`: saat tag `vX.Y.Z` didorong, memeriksa tag sama dengan versi di `package.json`, menjalankan lint dan tes, membangun installer Linux (AppImage, deb, rpm) di Ubuntu 22.04, lalu membuat Release GitHub berisi ketiga file, `SHA256SUMS.txt`, dan catatan rilis yang diambil dari `changelog.json` (`node scripts/changelog-md.mjs --notes vX.Y.Z`) ditambah petunjuk pemasangan dari `.github/release-footer.md`. Bila Release untuk tag itu sudah ada, isinya diperbarui dan file diganti. Bisa juga dijalankan ulang tanpa tag baru lewat tab Actions (Run workflow, isi nama tag).
+
+Alur rilis: tambahkan entri changelog, naikkan versi, `npm run changelog`, commit dan push, lalu `git tag -a vX.Y.Z -m "FKStudio Tools X.Y.Z" && git push origin vX.Y.Z`.
+
 ## Aplikasi desktop (Linux)
 
 Cangkang [Tauri 2](https://tauri.app) di `src-tauri/` membungkus situs yang sama dan menambah tool yang tidak bisa jalan di browser. Tata letaknya berbeda dari web: ruang kerja dengan panel kiri (pencarian Ctrl K dan daftar tool per kategori), beranda berisi mulai dari file, tool terakhir dipakai, pintasan, status program, dan perubahan terbaru, serta bilah status di bawah. Tanpa hero promosi dan tanpa bagian privasi. Di bawah 900px panel kiri menjadi menu. Kodenya di `src/lib/desktop/`; `+layout.svelte` memilih antara `AppShell` dan tampilan web berdasarkan `platform.desktop`. Tool khusus desktop menandai dirinya dengan `desktopOnly: true` di registry. Di web ia tampil dengan label "Aplikasi desktop" dan halamannya menjelaskan alasannya, bukan alat yang pura-pura berfungsi.

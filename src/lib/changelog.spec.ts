@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { renderChangelog } from '../../scripts/changelog-md.mjs';
+import { execFileSync } from 'node:child_process';
+import { renderChangelog, renderReleaseNotes } from '../../scripts/changelog-md.mjs';
 import { TYPE_ORDER, compareVersions, groupByType, releases, versionAnchor } from './changelog.js';
 
 const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
@@ -64,5 +65,21 @@ describe('changelog', () => {
 	it('CHANGELOG.md sama persis dengan hasil render dari changelog.json', () => {
 		const file = readFileSync(new URL('../../CHANGELOG.md', import.meta.url), 'utf8');
 		expect(file, 'jalankan npm run changelog').toBe(renderChangelog(releases));
+	});
+
+	it('catatan rilis GitHub memuat ringkasan dan semua perubahan versi itu', () => {
+		const notes = renderReleaseNotes(releases[0]);
+		expect(notes).toContain(releases[0].summary);
+		for (const c of releases[0].changes) expect(notes).toContain(c.text);
+		expect(notes).not.toContain(releases[1].title);
+	});
+
+	it('skrip catatan rilis menerima v0.x.y dan menolak versi yang tidak ada', () => {
+		const run = (v: string) =>
+			execFileSync('node', ['scripts/changelog-md.mjs', '--notes', v], { encoding: 'utf8' });
+		expect(run(`v${releases[0].version}`)).toBe(renderReleaseNotes(releases[0]));
+		expect(() =>
+			execFileSync('node', ['scripts/changelog-md.mjs', '--notes', '9.9.9'], { stdio: 'pipe' })
+		).toThrow();
 	});
 });

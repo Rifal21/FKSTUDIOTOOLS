@@ -1,5 +1,28 @@
 [
 	{
+		"version": "0.2.1",
+		"date": "2026-12-07",
+		"title": "Menu berikon dan hak cipta",
+		"summary": "Setiap menu kini punya ikon di samping namanya, dan hak cipta FKStudio IT Solution tampil di web dan aplikasi.",
+		"changes": [
+			{
+				"type": "diubah",
+				"scope": "semua",
+				"text": "Menu memakai ikon di samping nama: daftar tool dan kategori di panel kiri aplikasi, pintasan di beranda aplikasi, serta menu atas, kaki halaman, dan daftar kategori di beranda web. Nama menu tetap tertulis supaya jelas dan terbaca pembaca layar."
+			},
+			{
+				"type": "baru",
+				"scope": "semua",
+				"text": "Hak cipta FKStudio IT Solution dengan tautan ke fkstudio.id, di kaki halaman web dan di bawah panel kiri aplikasi."
+			},
+			{
+				"type": "baru",
+				"scope": "desktop",
+				"text": "Tautan ke situs luar dibuka di browser bawaan sistem, bukan di dalam jendela aplikasi."
+			}
+		]
+	},
+	{
 		"version": "0.2.0",
 		"date": "2026-12-07",
 		"title": "Lebih banyak tool gambar dan PDF, tampilan aplikasi sendiri",

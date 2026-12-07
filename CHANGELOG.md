@@ -2,6 +2,19 @@
 
 Catatan perubahan FKStudio Tools. Berkas ini dibuat otomatis dari `src/lib/changelog.json`; ubah sumbernya, lalu jalankan `npm run changelog`.
 
+## 0.2.1 (2026-12-07)
+
+**Menu berikon dan hak cipta.** Setiap menu kini punya ikon di samping namanya, dan hak cipta FKStudio IT Solution tampil di web dan aplikasi.
+
+### Baru
+
+- Web dan desktop: Hak cipta FKStudio IT Solution dengan tautan ke fkstudio.id, di kaki halaman web dan di bawah panel kiri aplikasi.
+- Desktop: Tautan ke situs luar dibuka di browser bawaan sistem, bukan di dalam jendela aplikasi.
+
+### Diubah
+
+- Web dan desktop: Menu memakai ikon di samping nama: daftar tool dan kategori di panel kiri aplikasi, pintasan di beranda aplikasi, serta menu atas, kaki halaman, dan daftar kategori di beranda web. Nama menu tetap tertulis supaya jelas dan terbaca pembaca layar.
+
 ## 0.2.0 (2026-12-07)
 
 **Lebih banyak tool gambar dan PDF, tampilan aplikasi sendiri.** Sembilan tool web baru untuk gambar dan PDF, tiga tool desktop baru, dan aplikasi desktop dengan tata letak ruang kerja yang terpisah dari web.

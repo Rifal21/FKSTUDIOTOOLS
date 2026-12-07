@@ -1,5 +1,6 @@
 mod common;
 mod engines;
+mod links;
 mod proc;
 mod tools;
 
@@ -10,6 +11,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             engines::engines,
             common::cancel_job,
+            links::open_external,
             tools::office::document_convert,
             tools::office::documents_to_pdf,
             tools::office::pdf_to_word,

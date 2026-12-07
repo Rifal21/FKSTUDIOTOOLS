@@ -1,0 +1,89 @@
+name: Rilis
+
+# Dijalankan saat tag versi didorong, mis. `git tag -a v0.3.0 -m "FKStudio Tools 0.3.0" && git push origin v0.3.0`.
+# Tag harus sama dengan versi di package.json dan ada di src/lib/changelog.json.
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag yang dirilis ulang, mis. v0.2.1'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rilis-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  rilis:
+    name: Bangun dan terbitkan
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Pastikan tag cocok dengan versi proyek
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG tidak sama dengan versi package.json ($version). Naikkan versi atau pindahkan tag."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Pasang pustaka sistem untuk Tauri
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev patchelf xdg-utils \
+            build-essential rpm file libfuse2
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check
+      - run: npm test
+
+      - name: Bangun installer desktop
+        run: npm run desktop:build
+
+      - name: Kumpulkan berkas rilis
+        run: |
+          bundle=src-tauri/target/release/bundle
+          mkdir -p dist
+          cp "$bundle/appimage/FKStudio Tools_${VERSION}_amd64.AppImage" "dist/FKStudio-Tools_${VERSION}_amd64.AppImage"
+          cp "$bundle/deb/FKStudio Tools_${VERSION}_amd64.deb" "dist/FKStudio-Tools_${VERSION}_amd64.deb"
+          cp "$bundle/rpm/FKStudio Tools-${VERSION}-1.x86_64.rpm" "dist/FKStudio-Tools-${VERSION}-1.x86_64.rpm"
+          (cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          node scripts/changelog-md.mjs --notes "$TAG" > notes.md
+          cat .github/release-footer.md >> notes.md
+
+      - name: Terbitkan rilis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "FKStudio Tools $VERSION" --notes-file notes.md
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --verify-tag --title "FKStudio Tools $VERSION" --notes-file notes.md
+          fi

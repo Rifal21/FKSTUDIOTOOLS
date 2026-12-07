@@ -3,8 +3,10 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import Chip from '#lib/components/Chip.svelte';
+	import Copyright from '#lib/components/Copyright.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import { CATEGORY_ICON, iconForTool } from '#lib/icons.js';
 	import { categories, tools } from '#lib/tools/registry.js';
 	import { APP_VERSION } from '#lib/version.js';
 
@@ -124,7 +126,8 @@
 			aria-current={atHome ? 'page' : undefined}
 			onclick={() => onnavigate?.()}
 		>
-			Beranda
+			<span class="ico"><Icon name="home" size={20} /></span>
+			<span class="name">Beranda</span>
 		</a>
 
 		{#if q}
@@ -137,13 +140,14 @@
 						<a
 							class="item"
 							href={resolve('/tools/[slug]', { slug: t.slug })}
+							title={t.name}
 							aria-current={currentSlug === t.slug ? 'page' : undefined}
 							onclick={() => {
 								query = '';
 								onnavigate?.();
 							}}
 						>
-							<Chip from={t.glyph[0]} to={t.glyph[1]} tone={t.category} size="sm" />
+							<span class="ico"><Icon name={iconForTool(t.slug, t.category)} size={20} /></span>
 							<span class="name">{t.name}</span>
 						</a>
 					</li>
@@ -177,6 +181,7 @@
 										stroke-linejoin="round"
 									/>
 								</svg>
+								<span class="ico cat"><Icon name={CATEGORY_ICON[c.id]} size={20} /></span>
 								<span class="gn">{c.name}</span>
 								<span class="n">{list.length}</span>
 							</button>
@@ -188,10 +193,13 @@
 										<a
 											class="item"
 											href={resolve('/tools/[slug]', { slug: t.slug })}
+											title={t.name}
 											aria-current={currentSlug === t.slug ? 'page' : undefined}
 											onclick={() => onnavigate?.()}
 										>
-											<Chip from={t.glyph[0]} to={t.glyph[1]} tone={t.category} size="sm" />
+											<span class="ico">
+												<Icon name={iconForTool(t.slug, t.category)} size={20} />
+											</span>
 											<span class="name">{t.name}</span>
 										</a>
 									</li>
@@ -211,9 +219,11 @@
 			aria-current={atRelease ? 'page' : undefined}
 			onclick={() => onnavigate?.()}
 		>
+			<span class="ico"><Icon name="list" size={20} /></span>
 			<span class="name">Perubahan</span>
 			<span class="ver">Versi {APP_VERSION}</span>
 		</a>
+		<div class="copyright"><Copyright /></div>
 	</div>
 </aside>
 
@@ -344,6 +354,25 @@
 		color: var(--on-ink);
 		box-shadow: inset 0 0 0 1.5px var(--sun);
 		font-weight: 800;
+	}
+	.ico {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 30px;
+		height: 30px;
+		border-radius: 9px;
+		background: var(--surface-2);
+	}
+	.ico.cat {
+		background: none;
+		width: 24px;
+	}
+	.item[aria-current='page'] .ico {
+		background: none;
+	}
+	.copyright {
+		padding: 0.35rem 0.6rem 0;
 	}
 	.name {
 		flex: 1;
