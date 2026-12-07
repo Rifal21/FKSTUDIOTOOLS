@@ -36,11 +36,11 @@ npm run dev          # http://localhost:5173
 
 Cangkang [Tauri 2](https://tauri.app) di `src-tauri/` membungkus situs yang sama dan menambah tool yang tidak bisa jalan di browser. Tool khusus desktop menandai dirinya dengan `desktopOnly: true` di registry. Di web ia tampil dengan label "Aplikasi desktop" dan halamannya menjelaskan alasannya, bukan alat yang pura-pura berfungsi.
 
-| Perintah                | Fungsi                                                  |
-| ----------------------- | ------------------------------------------------------- |
-| `npm run desktop:dev`   | Jalankan aplikasi dengan hot reload                     |
-| `npm run desktop:build` | Bangun installer ke `src-tauri/target/release/bundle/`  |
-| `npm run desktop:test`  | Tes Rust (memakai LibreOffice dan Ghostscript bila ada) |
+| Perintah                | Fungsi                                                 |
+| ----------------------- | ------------------------------------------------------ |
+| `npm run desktop:dev`   | Jalankan aplikasi dengan hot reload                    |
+| `npm run desktop:build` | Bangun installer ke `src-tauri/target/release/bundle/` |
+| `npm run desktop:test`  | Tes Rust (memakai program sistem yang terpasang)       |
 
 Prasyarat build di Arch: `rust`, `webkit2gtk-4.1`, `gtk3`, `libsoup3`. Di Debian/Ubuntu: `libwebkit2gtk-4.1-dev`, `build-essential`, `libssl-dev`, `librsvg2-dev`.
 
@@ -48,14 +48,22 @@ Prasyarat build di Arch: `rust`, `webkit2gtk-4.1`, `gtk3`, `libsoup3`. Di Debian
 
 Tool desktop tidak membawa mesinnya sendiri. Ia memanggil program yang terpasang di komputer pengguna dan memeriksanya dulu, sehingga yang belum terpasang tampil sebagai pesan yang jelas (lengkap dengan nama paketnya), bukan galat samar.
 
-| Tool                    | Program     | Perintah Rust   |
-| ----------------------- | ----------- | --------------- |
-| Word, Excel, PPT ke PDF | LibreOffice | `office_to_pdf` |
-| Kompres PDF             | Ghostscript | `pdf_compress`  |
+| Tool                          | Program              | Perintah Rust                       |
+| ----------------------------- | -------------------- | ----------------------------------- |
+| Word, Excel, PPT ke PDF       | LibreOffice          | `document_convert` (tujuan PDF)     |
+| Konversi Dokumen              | LibreOffice          | `document_convert`                  |
+| PDF ke Word                   | LibreOffice          | `pdf_to_word`                       |
+| Kompres PDF                   | Ghostscript          | `pdf_compress`                      |
+| Kunci dan buka kunci PDF      | qpdf                 | `pdf_protect`                       |
+| PDF ke gambar resolusi tinggi | poppler (`pdftoppm`) | `pdf_to_images`                     |
+| Konversi Gambar Lengkap       | ImageMagick          | `image_convert`                     |
+| Video dan Audio Cepat         | ffmpeg               | `media_convert` (progres dan batal) |
+
+Proses panjang melaporkan kemajuan lewat event `job-progress` dan bisa dihentikan dengan perintah `cancel_job`.
 
 Paket `.deb` dan `.rpm` mencantumkan program itu sebagai paket yang disarankan (`recommends`). AppImage tidak bisa membawanya, jadi pengguna AppImage memasangnya sendiri.
 
-Menambah tool desktop: tambahkan program di `src-tauri/src/engines.rs`, perintah di `tools.rs` (validasi jalur, jalankan lewat `proc::run` dengan batas waktu, tulis tes), daftarkan di `lib.rs`, lalu buat komponen berbasis `NativeJob.svelte` dan daftarkan di registry dengan `desktopOnly` dan `desktopReason`.
+Menambah tool desktop: tambahkan program di `src-tauri/src/engines.rs`, perintah di `src-tauri/src/tools/` (validasi jalur, jalankan lewat `proc::run` dengan batas waktu, tulis tes), daftarkan di `lib.rs`, lalu buat komponen berbasis `NativeJob.svelte` dan daftarkan di registry dengan `desktopOnly` dan `desktopReason`.
 
 Catatan teknis:
 
@@ -86,5 +94,5 @@ Halaman `/tools/foo` dan entri di beranda terbentuk otomatis.
 - **Impor `#lib/...`**, bukan `$lib`: SvelteKit 3 menghapus `$lib`. File TypeScript diimpor dengan ekstensi `.js` (`#lib/utils/file.js`). Modul environment bernama `$app/env`.
 - **Library berat (pdf.js, FFmpeg, Tesseract, SheetJS, qrcode, jsQR) selalu di-`import()` dinamis** di dalam handler, supaya tidak ikut proses prerender di Node dan tidak membengkakkan bundle awal.
 - **OCR** mengunduh data bahasa (beberapa MB) dari CDN saat pertama dipakai. Gambar tetap diproses lokal.
-- **Tidak didukung di browser:** Word/PPT → PDF dan hapus background (butuh server atau model besar). Direncanakan untuk versi desktop dengan binary native.
+- **Tidak didukung di browser:** konversi dokumen Office, kunci PDF, HEIC/AVIF dan video besar (butuh program native). Semuanya tersedia di versi desktop. Hapus background masih belum ada di keduanya.
 - **Lisensi, penting sebelum dipublikasikan:** `@ffmpeg/core` berlisensi **GPL-2.0-or-later** (menyertakan x264). Menyajikan `static/ffmpeg/ffmpeg-core.wasm` kepada pengunjung dan mengemasnya di installer berarti mendistribusikan biner GPL, jadi sumbernya harus ditawarkan (tautan ke repo `ffmpegwasm/ffmpeg.wasm` dan halaman lisensi di situs). Alternatif: ganti dengan build LGPL tanpa x264 (kehilangan H.264). Library lain permisif: pdf.js, tesseract.js, jsQR, SheetJS (Apache-2.0, dipasang dari CDN resmi SheetJS karena versi npm usang), qrcode, pdf-lib, `@ffmpeg/ffmpeg` (MIT), DOMPurify (MPL-2.0 atau Apache-2.0).

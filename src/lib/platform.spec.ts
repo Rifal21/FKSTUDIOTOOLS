@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { baseName, describeSavings, swapExtension } from './platform.js';
+import {
+	baseName,
+	describeResult,
+	describeSavings,
+	dirName,
+	extOf,
+	joinPath,
+	swapExtension
+} from './platform.js';
 
 describe('platform helpers', () => {
 	it('mengambil nama file dari jalur Linux dan Windows', () => {
@@ -19,5 +27,34 @@ describe('platform helpers', () => {
 		expect(describeSavings(1000, 1000)).toContain('tidak berkurang');
 		expect(describeSavings(1000, 1200)).toContain('tidak berkurang');
 		expect(describeSavings(0, 0)).toBe('');
+	});
+
+	it('memecah dan menyusun jalur di kedua sistem', () => {
+		expect(dirName('/home/a/laporan.docx')).toBe('/home/a');
+		expect(dirName('C:\\Users\\a\\laporan.docx')).toBe('C:\\Users\\a');
+		expect(dirName('laporan.docx')).toBe('');
+		expect(joinPath('/home/a', 'x.pdf')).toBe('/home/a/x.pdf');
+		expect(joinPath('C:\\Users\\a', 'x.pdf')).toBe('C:\\Users\\a\\x.pdf');
+		expect(joinPath('', 'x.pdf')).toBe('x.pdf');
+	});
+
+	it('membaca ekstensi huruf kecil dan mengabaikan file tanpa ekstensi', () => {
+		expect(extOf('/a/Foto.HEIC')).toBe('heic');
+		expect(extOf('/a/.bashrc')).toBe('');
+		expect(extOf('/a/README')).toBe('');
+	});
+
+	it('merangkum hasil batch apa adanya', () => {
+		const out = { path: '/a', bytes_in: 1, bytes_out: 1 };
+		const err = { input: '/b', message: 'rusak' };
+		expect(describeResult({ outputs: [out, out], errors: [] }, 'gambar')).toBe(
+			'2 gambar tersimpan.'
+		);
+		expect(describeResult({ outputs: [out], errors: [err] }, 'gambar')).toBe(
+			'1 gambar berhasil, 1 gagal.'
+		);
+		expect(describeResult({ outputs: [], errors: [err] }, 'gambar')).toBe(
+			'Tidak ada gambar yang berhasil diproses.'
+		);
 	});
 });

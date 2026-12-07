@@ -1,20 +1,23 @@
 <script lang="ts">
-	import { describeSavings, type Converted } from '#lib/platform.js';
+	import { describeSavings, type JobResult } from '#lib/platform.js';
 	import NativeJob from './NativeJob.svelte';
 
 	let preset = $state('ebook');
 </script>
 
 <NativeJob
-	engine="ghostscript"
+	engines={['ghostscript']}
 	command="pdf_compress"
 	extensions={['pdf']}
+	output="save"
+	saveExt="pdf"
 	pickLabel="Pilih file PDF"
 	actionLabel="Kompres PDF"
 	busyLabel="Mengompres…"
 	suffix="-kecil"
 	options={() => ({ preset })}
-	summary={(r: Converted) => describeSavings(r.bytes_in, r.bytes_out)}
+	summary={(r: JobResult) =>
+		r.outputs[0] ? describeSavings(r.outputs[0].bytes_in, r.outputs[0].bytes_out) : ''}
 >
 	{#snippet controls()}
 		<label class="field">

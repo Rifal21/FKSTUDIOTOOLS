@@ -13,11 +13,27 @@ export interface EngineStatus {
 	install: string;
 }
 
-export interface Converted {
-	output: string;
+export interface OutputItem {
+	path: string;
 	bytes_in: number;
 	bytes_out: number;
 }
+
+export interface ItemError {
+	input: string;
+	message: string;
+}
+
+/** Hasil semua tool desktop: satu file untuk tool tunggal, banyak untuk tool batch. */
+export interface JobResult {
+	outputs: OutputItem[];
+	errors: ItemError[];
+}
+
+/** Pesan dari sisi Rust saat pengguna membatalkan; bukan kegagalan. */
+export const CANCELLED = 'Proses dibatalkan.';
+
+export const newJobId = () => crypto.randomUUID();
 
 export async function invokeNative<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
 	const { invoke } = await import('@tauri-apps/api/core');
@@ -31,26 +47,71 @@ export async function invokeNative<T>(cmd: string, args?: Record<string, unknown
 
 export const listEngines = () => invokeNative<EngineStatus[]>('engines');
 
-/** Dialog pilih file milik sistem; mengembalikan jalur file atau null bila dibatalkan. */
-export async function pickFile(extensions: string[], title: string): Promise<string | null> {
+export const cancelJob = (id: string) => invokeNative<void>('cancel_job', { id });
+
+/** Dengarkan persentase progres satu pekerjaan. Mengembalikan fungsi untuk berhenti mendengarkan. */
+export async function onProgress(
+	jobId: string,
+	cb: (percent: number) => void
+): Promise<() => void> {
+	const { listen } = await import('@tauri-apps/api/event');
+	return listen<{ id: string; percent: number }>('job-progress', (e) => {
+		if (e.payload.id === jobId) cb(e.payload.percent);
+	});
+}
+
+/** Dialog pilih file milik sistem; daftar kosong bila dibatalkan. */
+export async function pickFiles(
+	extensions: string[],
+	title: string,
+	multiple: boolean
+): Promise<string[]> {
 	const { open } = await import('@tauri-apps/plugin-dialog');
 	const picked = await open({
-		multiple: false,
+		multiple,
 		directory: false,
 		title,
 		filters: [{ name: 'File yang didukung', extensions }]
 	});
+	if (typeof picked === 'string') return [picked];
+	return Array.isArray(picked) ? picked : [];
+}
+
+export async function pickFolder(title: string): Promise<string | null> {
+	const { open } = await import('@tauri-apps/plugin-dialog');
+	const picked = await open({ multiple: false, directory: true, title });
 	return typeof picked === 'string' ? picked : null;
 }
 
 /** Dialog simpan; mengembalikan jalur tujuan atau null bila dibatalkan. */
-export async function pickSavePath(defaultName: string, title: string): Promise<string | null> {
+export async function pickSavePath(
+	defaultPath: string,
+	ext: string,
+	title: string
+): Promise<string | null> {
 	const { save } = await import('@tauri-apps/plugin-dialog');
-	return save({ title, defaultPath: defaultName, filters: [{ name: 'PDF', extensions: ['pdf'] }] });
+	return save({ title, defaultPath, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
 }
 
 export function baseName(path: string): string {
 	return path.split(/[\\/]/).pop() ?? path;
+}
+
+export function dirName(path: string): string {
+	const i = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
+	return i > 0 ? path.slice(0, i) : '';
+}
+
+export function joinPath(dir: string, name: string): string {
+	if (!dir) return name;
+	const sep = dir.includes('\\') && !dir.includes('/') ? '\\' : '/';
+	return `${dir}${sep}${name}`;
+}
+
+export function extOf(path: string): string {
+	const name = baseName(path);
+	const dot = name.lastIndexOf('.');
+	return dot > 0 ? name.slice(dot + 1).toLowerCase() : '';
 }
 
 export function swapExtension(name: string, ext: string, suffix = ''): string {
@@ -64,4 +125,13 @@ export function describeSavings(before: number, after: number): string {
 	if (after >= before) return 'Ukuran tidak berkurang. File ini sudah cukup padat.';
 	const pct = Math.round((1 - after / before) * 100);
 	return `Ukuran turun ${pct}%.`;
+}
+
+/** Ringkasan hasil: jumlah berhasil dan gagal, dalam kalimat biasa. */
+export function describeResult(r: JobResult, noun = 'file'): string {
+	const ok = r.outputs.length;
+	const bad = r.errors.length;
+	if (!ok && bad) return `Tidak ada ${noun} yang berhasil diproses.`;
+	if (bad) return `${ok} ${noun} berhasil, ${bad} gagal.`;
+	return `${ok} ${noun} tersimpan.`;
 }

@@ -3,19 +3,31 @@
 	import { listEngines, type EngineStatus } from '#lib/platform.js';
 
 	interface Props {
-		engine: string;
-		/** true bila programnya ditemukan; dipakai induk untuk mengunci tombol proses. */
+		/** id program yang dibutuhkan tool ini. */
+		engines: string[];
+		/** true bila semua programnya ditemukan; dipakai induk untuk mengunci tombol proses. */
 		ready?: boolean;
 	}
-	let { engine, ready = $bindable(false) }: Props = $props();
+	let { engines, ready = $bindable(false) }: Props = $props();
 
-	let status = $state<EngineStatus | null>(null);
+	let found = $state.raw<EngineStatus[] | null>(null);
 	let failed = $state('');
 
 	onMount(async () => {
 		try {
-			status = (await listEngines()).find((e) => e.id === engine) ?? null;
-			ready = !!status?.found;
+			const all = await listEngines();
+			found = engines.map(
+				(id) =>
+					all.find((e) => e.id === id) ?? {
+						id,
+						name: id,
+						found: false,
+						path: null,
+						version: null,
+						install: id
+					}
+			);
+			ready = found.every((e) => e.found);
 		} catch (e) {
 			failed = e instanceof Error ? e.message : 'Gagal memeriksa program.';
 		}
@@ -24,15 +36,17 @@
 
 {#if failed}
 	<p class="err" role="alert">{failed}</p>
-{:else if !status}
+{:else if !found}
 	<p class="muted" role="status">Memeriksa program yang dibutuhkan…</p>
-{:else if status.found}
-	<p class="muted" role="status">
-		{status.version ?? status.name} terdeteksi.
-	</p>
 {:else}
-	<p class="err" role="alert">
-		{status.name} belum terpasang di komputer ini, jadi tool ini belum bisa dipakai. Pasang paket
-		<strong>{status.install}</strong>, lalu buka ulang aplikasi.
-	</p>
+	{#each found as e (e.id)}
+		{#if e.found}
+			<p class="muted" role="status">{e.version ?? e.name} terdeteksi.</p>
+		{:else}
+			<p class="err" role="alert">
+				{e.name} belum terpasang di komputer ini, jadi tool ini belum bisa dipakai. Pasang paket
+				<strong>{e.install}</strong>, lalu buka ulang aplikasi.
+			</p>
+		{/if}
+	{/each}
 {/if}

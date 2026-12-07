@@ -10,8 +10,8 @@ export const categories: Category[] = [
 	},
 	{
 		id: 'pdf',
-		name: 'PDF',
-		blurb: 'Gabung, pisah, atur halaman, dan ubah dari/ke gambar',
+		name: 'PDF & Dokumen',
+		blurb: 'Gabung, pisah, kompres, kunci, dan ubah PDF atau dokumen Office',
 		layout: 'grid'
 	},
 	{
@@ -56,6 +56,33 @@ export const tools: ToolDefinition[] = [
 		accepts: ['image/*'],
 		load: () => import('./image/OcrTool.svelte')
 	},
+	{
+		slug: 'image-converter-all',
+		name: 'Konversi Gambar Lengkap',
+		description:
+			'Banyak gambar sekaligus, termasuk HEIC, AVIF, TIFF, dan ICO, dengan opsi hapus metadata.',
+		category: 'image',
+		keywords: [
+			'heic',
+			'heif',
+			'avif',
+			'tiff',
+			'ico',
+			'psd',
+			'batch',
+			'exif',
+			'metadata',
+			'imagemagick',
+			'gambar'
+		],
+		glyph: ['.heic', '.jpg'],
+		accepts: ['.heic', '.heif', '.avif', '.tif', '.tiff', '.ico', '.psd', '.jxl'],
+		desktopOnly: true,
+		desktopReason:
+			'Format seperti HEIC dan TIFF serta proses banyak file butuh ImageMagick yang terpasang di komputermu.',
+		load: () => import('./desktop/ImageConverterAll.svelte')
+	},
+
 	// ---- PDF
 	{
 		slug: 'pdf-merge',
@@ -156,6 +183,83 @@ export const tools: ToolDefinition[] = [
 			'Kompres PDF memakai Ghostscript yang terpasang di komputermu. Browser tidak bisa menjalankannya.',
 		load: () => import('./desktop/PdfCompress.svelte')
 	},
+	{
+		slug: 'document-converter',
+		name: 'Konversi Dokumen',
+		description:
+			'Ubah Word, Excel, dan PowerPoint ke format lain: DOCX, ODT, XLSX, ODS, CSV, PPTX, dan PDF.',
+		category: 'pdf',
+		keywords: [
+			'docx',
+			'odt',
+			'xlsx',
+			'ods',
+			'pptx',
+			'odp',
+			'rtf',
+			'dokumen',
+			'office',
+			'libreoffice',
+			'konversi'
+		],
+		glyph: ['.docx', '.odt'],
+		accepts: ['.doc', '.docx', '.odt', '.rtf', '.xls', '.xlsx', '.ods', '.ppt', '.pptx', '.odp'],
+		desktopOnly: true,
+		desktopReason:
+			'Mengubah antar format dokumen butuh LibreOffice yang terpasang di komputermu. Browser tidak bisa menjalankannya.',
+		load: () => import('./desktop/DocumentConverter.svelte')
+	},
+	{
+		slug: 'pdf-to-word',
+		name: 'PDF ke Word',
+		description: 'Ubah PDF berisi teks menjadi dokumen Word yang bisa disunting.',
+		category: 'pdf',
+		keywords: ['pdf', 'word', 'docx', 'sunting', 'edit', 'libreoffice'],
+		glyph: ['.pdf', '.docx'],
+		accepts: ['application/pdf', '.pdf'],
+		desktopOnly: true,
+		desktopReason:
+			'PDF ke Word memakai LibreOffice yang terpasang di komputermu. Browser tidak bisa menjalankannya.',
+		load: () => import('./desktop/PdfToWord.svelte')
+	},
+	{
+		slug: 'pdf-protect',
+		name: 'Kunci dan Buka Kunci PDF',
+		description:
+			'Beri kata sandi AES-256 pada PDF, atau buka PDF yang sudah kamu ketahui kata sandinya.',
+		category: 'pdf',
+		keywords: [
+			'pdf',
+			'kunci',
+			'kata sandi',
+			'password',
+			'enkripsi',
+			'lindungi',
+			'buka kunci',
+			'qpdf'
+		],
+		glyph: ['.pdf', 'sandi'],
+		accepts: ['application/pdf', '.pdf'],
+		desktopOnly: true,
+		desktopReason:
+			'Enkripsi PDF memakai qpdf yang terpasang di komputermu. Browser tidak punya alat yang memadai untuk itu.',
+		load: () => import('./desktop/PdfProtect.svelte')
+	},
+	{
+		slug: 'pdf-to-image-hd',
+		name: 'PDF ke Gambar Resolusi Tinggi',
+		description:
+			'Ubah setiap halaman PDF menjadi PNG atau JPG hingga 600 dpi, dengan pilihan rentang halaman.',
+		category: 'pdf',
+		keywords: ['pdf', 'gambar', 'png', 'jpg', 'dpi', 'resolusi', 'poppler', 'halaman'],
+		glyph: ['.pdf', '300 dpi'],
+		accepts: ['application/pdf', '.pdf'],
+		desktopOnly: true,
+		desktopReason:
+			'Versi resolusi tinggi memakai Poppler yang terpasang di komputermu. Versi web "PDF ke Gambar" tetap tersedia untuk kebutuhan biasa.',
+		load: () => import('./desktop/PdfToImagesHd.svelte')
+	},
+
 	// ---- Data & Teks
 	{
 		slug: 'data-converter',
@@ -248,6 +352,33 @@ export const tools: ToolDefinition[] = [
 		accepts: ['.srt', '.vtt'],
 		load: () => import('./media/SubtitleConverter.svelte')
 	},
+	{
+		slug: 'media-fast',
+		name: 'Video & Audio Cepat',
+		description:
+			'Konversi dan kompres video atau audio dengan ffmpeg asli: MP4, WebM, MKV, GIF, MP3, M4A, OGG, Opus, FLAC, WAV.',
+		category: 'media',
+		keywords: [
+			'video',
+			'audio',
+			'mp4',
+			'webm',
+			'mkv',
+			'mp3',
+			'gif',
+			'kompres',
+			'ffmpeg',
+			'cepat',
+			'film'
+		],
+		glyph: ['.mkv', '.mp4'],
+		accepts: ['video/*', 'audio/*'],
+		desktopOnly: true,
+		desktopReason:
+			'Versi cepat memakai ffmpeg yang terpasang di komputermu, tanpa batas memori browser. Versi web tetap tersedia untuk file kecil.',
+		load: () => import('./desktop/MediaFast.svelte')
+	},
+
 	// ---- Utilitas
 	{
 		slug: 'qr-generator',

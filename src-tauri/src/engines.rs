@@ -36,6 +36,20 @@ const SPECS: &[Spec] = &[
         install: "qpdf",
     },
     Spec {
+        id: "ffmpeg",
+        name: "ffmpeg",
+        bins: &["ffmpeg"],
+        version_arg: "-version",
+        install: "ffmpeg",
+    },
+    Spec {
+        id: "imagemagick",
+        name: "ImageMagick",
+        bins: &["magick", "convert"],
+        version_arg: "-version",
+        install: "imagemagick (untuk HEIC dan AVIF juga perlu libheif)",
+    },
+    Spec {
         id: "poppler",
         name: "Poppler (pdftoppm)",
         bins: &["pdftoppm"],

@@ -1,24 +1,15 @@
 <script lang="ts">
 	import NativeJob from './NativeJob.svelte';
+	import { OFFICE_EXT } from './formats.js';
 </script>
 
 <NativeJob
-	engine="libreoffice"
-	command="office_to_pdf"
-	extensions={[
-		'doc',
-		'docx',
-		'odt',
-		'rtf',
-		'txt',
-		'xls',
-		'xlsx',
-		'ods',
-		'csv',
-		'ppt',
-		'pptx',
-		'odp'
-	]}
+	engines={['libreoffice']}
+	command="document_convert"
+	extensions={OFFICE_EXT}
+	output="save"
+	saveExt="pdf"
+	options={() => ({ target: 'pdf' })}
 	pickLabel="Pilih dokumen"
 	actionLabel="Ubah ke PDF"
 	busyLabel="Mengubah ke PDF…"

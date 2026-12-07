@@ -106,16 +106,22 @@
 				<a href="#direktori">lihat semua tool</a>.
 			</p>
 		{/if}
-		{#each desktopMatches as t (t.slug)}
+		{#if desktopMatches.length}
 			<p class="desk" role="status">
 				{#if platform.desktop}
-					<a href={resolve('/tools/[slug]', { slug: t.slug })}>{t.name}</a> juga bisa dipakai untuk file
-					ini. Buka toolnya, lalu pilih file itu lagi lewat dialog.
+					Di aplikasi ini juga tersedia:
+					{#each desktopMatches as t, i (t.slug)}
+						<a href={resolve('/tools/[slug]', { slug: t.slug })}>{t.name}</a>{i <
+						desktopMatches.length - 1
+							? ', '
+							: '.'}
+					{/each}
+					Buka toolnya, lalu pilih file itu lagi lewat dialog.
 				{:else}
-					<strong>{t.name}</strong> tersedia di aplikasi desktop, bukan di web.
+					Di aplikasi desktop tersedia juga: {desktopMatches.map((t) => t.name).join(', ')}.
 				{/if}
 			</p>
-		{/each}
+		{/if}
 	</div>
 {/if}
 

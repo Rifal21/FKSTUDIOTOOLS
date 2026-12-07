@@ -290,6 +290,11 @@
 	.tiles.grid {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
+	/* Jumlah ganjil: ubin terakhir melebar supaya tidak ada lubang di kanan. */
+	.tiles.feature li:last-child:nth-child(odd),
+	.tiles.blocks li:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
 	.tiles.rows {
 		grid-template-columns: 1fr;
 		gap: 0.6rem;

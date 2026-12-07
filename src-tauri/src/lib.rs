@@ -1,3 +1,4 @@
+mod common;
 mod engines;
 mod proc;
 mod tools;
@@ -8,8 +9,14 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             engines::engines,
-            tools::office_to_pdf,
-            tools::pdf_compress,
+            common::cancel_job,
+            tools::office::document_convert,
+            tools::office::pdf_to_word,
+            tools::pdf::pdf_compress,
+            tools::pdf::pdf_protect,
+            tools::pdf::pdf_to_images,
+            tools::image::image_convert,
+            tools::media::media_convert,
         ])
         .run(tauri::generate_context!())
         .expect("FKStudio Tools gagal dijalankan");
