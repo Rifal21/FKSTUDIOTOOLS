@@ -20,6 +20,8 @@
 		"test:unit": "vitest",
 		"test": "npm run test:unit -- --run",
 		"predev": "node scripts/copy-ffmpeg.mjs",
+		"precheck": "node scripts/copy-ffmpeg.mjs",
+		"prelint": "node scripts/copy-ffmpeg.mjs",
 		"prebuild": "node scripts/copy-ffmpeg.mjs",
 		"tauri": "tauri",
 		"desktop:dev": "tauri dev",
