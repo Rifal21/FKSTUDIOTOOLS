@@ -1,0 +1,534 @@
+/*
+ * FKStudio Tools: langit cerah dan matahari.
+ * Biru langit sebagai latar, ink navy untuk teks, azure untuk interaksi,
+ * kuning matahari hanya untuk aksi utama dan satu momen di hero.
+ * Semua pasangan teks/latar sudah dicek ke WCAG AA (lihat DESIGN.md).
+ */
+
+:root,
+:root[data-theme='light'] {
+	color-scheme: light;
+	--bg: #e2f3ff;
+	--surface: #ffffff;
+	--surface-2: #eef8ff;
+	--field: #f6fbff;
+	--text: #0c2038;
+	--muted: #456179;
+	--border: #c3ddf0;
+	--border-strong: #5c7893;
+	--azure: #1b5cf2;
+	--on-azure: #ffffff;
+	--link: #1349c4;
+	--sun: #ffc61a;
+	--sun-edge: #b57f00;
+	--on-sun: #0c2038;
+	--ink: #0c2038;
+	--on-ink: #ffc61a;
+	--sky-deep: #9fd4ff;
+	--danger: #b3202a;
+	--ok: #0b6b45;
+	--focus: #1b5cf2;
+	--tone-media-bg: #9fd4ff;
+	--tone-media-fg: #0c2038;
+	--lift: 0 10px 0 -4px rgb(12 32 56 / 0.14);
+	--band-bg: #0c2038;
+	--band-fg: #eaf4ff;
+	--band-muted: #a4bbd3;
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	--bg: #0a1a2e;
+	--surface: #11263f;
+	--surface-2: #17304d;
+	--field: #0d2038;
+	--text: #eaf4ff;
+	--muted: #a4bbd3;
+	--border: #24415f;
+	--border-strong: #7391b3;
+	--azure: #1b5cf2;
+	--on-azure: #ffffff;
+	--link: #8db8ff;
+	--sun: #ffc61a;
+	--sun-edge: #b57f00;
+	--on-sun: #0c2038;
+	--ink: #0c2038;
+	--on-ink: #ffc61a;
+	--sky-deep: #1e4d80;
+	--danger: #ff9a9a;
+	--ok: #5ce0a5;
+	--focus: #ffc61a;
+	--tone-media-bg: #1e4d80;
+	--tone-media-fg: #eaf4ff;
+	--lift: 0 10px 0 -4px rgb(0 0 0 / 0.35);
+	--band-bg: #061424;
+	--band-fg: #eaf4ff;
+	--band-muted: #a4bbd3;
+}
+
+:root {
+	--font:
+		'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto,
+		sans-serif;
+	--mono: ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+	/* Radius mengikuti hierarki: kontrol kecil < tombol < panel < bidang besar. */
+	--r-field: 10px;
+	--r-btn: 12px;
+	--r-panel: 18px;
+	--r-hero: 28px;
+	--spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+	--ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--radius: var(--r-panel); /* nama lama yang masih dipakai komponen */
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	scroll-behavior: smooth;
+	scroll-padding-top: 5.5rem;
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font-family: var(--font);
+	font-size: 1rem;
+	line-height: 1.6;
+	transition:
+		background-color 0.35s var(--ease),
+		color 0.35s var(--ease);
+}
+
+h1,
+h2,
+h3 {
+	margin: 0;
+	font-weight: 800;
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+}
+
+p {
+	margin-block: 0 1rem;
+}
+
+a {
+	color: var(--link);
+	text-underline-offset: 0.2em;
+}
+
+::selection {
+	background: var(--sun);
+	color: var(--ink);
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+:focus-visible {
+	outline: 3px solid var(--focus);
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+
+.wrap {
+	width: min(1160px, 100% - 2rem);
+	margin-inline: auto;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* ---------- Tombol: permukaan yang terasa bisa ditekan ---------- */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	min-height: 44px;
+	padding: 0 1.2rem;
+	border-radius: var(--r-btn);
+	border: 1.5px solid var(--border-strong);
+	background: var(--surface);
+	color: var(--text);
+	cursor: pointer;
+	text-decoration: none;
+	font-weight: 700;
+	transition:
+		transform 0.14s var(--ease),
+		box-shadow 0.14s var(--ease),
+		background-color 0.18s,
+		border-color 0.18s;
+}
+.btn:hover:not(:disabled) {
+	background: var(--surface-2);
+	border-color: var(--link);
+	transform: translateY(-1px);
+}
+.btn:active:not(:disabled) {
+	transform: translateY(1px);
+}
+.btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+.btn.primary {
+	background: var(--sun);
+	color: var(--on-sun);
+	border-color: transparent;
+	box-shadow: 0 4px 0 var(--sun-edge);
+}
+.btn.primary:hover:not(:disabled) {
+	background: var(--sun);
+	box-shadow: 0 6px 0 var(--sun-edge);
+	transform: translateY(-2px);
+}
+.btn.primary:active:not(:disabled) {
+	transform: translateY(4px);
+	box-shadow: 0 0 0 var(--sun-edge);
+}
+.btn.sm {
+	min-height: 40px;
+	padding: 0 0.85rem;
+	font-size: 0.9rem;
+}
+
+/* ---------- Form ---------- */
+.panel {
+	padding: 1.1rem 1.2rem;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--r-panel);
+}
+.fields {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 1rem;
+	margin: 1.25rem 0;
+}
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	font-weight: 700;
+	font-size: 0.9rem;
+}
+.field small,
+.muted {
+	color: var(--muted);
+	font-weight: 500;
+}
+select,
+input:not([type='range'], [type='file'], [type='checkbox'], [type='color']),
+textarea {
+	min-height: 44px;
+	padding: 0 0.8rem;
+	background: var(--field);
+	border: 1.5px solid var(--border-strong);
+	border-radius: var(--r-field);
+	width: 100%;
+	transition:
+		border-color 0.18s,
+		box-shadow 0.18s;
+}
+/* Tampilan select seragam di Chrome dan WebKitGTK (aplikasi desktop Linux). */
+select {
+	appearance: none;
+	padding-right: 2.4rem;
+	background-image:
+		linear-gradient(45deg, transparent 50%, var(--text) 50%),
+		linear-gradient(135deg, var(--text) 50%, transparent 50%);
+	background-position:
+		calc(100% - 20px) 50%,
+		calc(100% - 14px) 50%;
+	background-size: 6px 6px;
+	background-repeat: no-repeat;
+}
+select:hover,
+input:not([type='range'], [type='file'], [type='checkbox'], [type='color']):hover,
+textarea:hover {
+	border-color: var(--link);
+}
+select:focus,
+input:not([type='range'], [type='file'], [type='checkbox'], [type='color']):focus,
+textarea:focus {
+	border-color: var(--azure);
+	outline: 3px solid var(--focus);
+	outline-offset: 1px;
+}
+[aria-invalid='true'] {
+	border-color: var(--danger) !important;
+}
+textarea {
+	min-height: 180px;
+	padding: 0.75rem 0.8rem;
+	font-family: var(--mono);
+	font-size: 0.9rem;
+	resize: vertical;
+	line-height: 1.55;
+}
+input[type='range'] {
+	min-height: 44px;
+	accent-color: var(--azure);
+}
+input[type='checkbox'] {
+	width: 20px;
+	height: 20px;
+	accent-color: var(--azure);
+}
+.check {
+	flex-direction: row;
+	align-items: center;
+	gap: 0.6rem;
+	min-height: 44px;
+}
+.list {
+	list-style: none;
+	margin: 0 0 1rem;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+.list li {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.6rem 0.8rem;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--r-btn);
+}
+.grow {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+.trunc {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.actions {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+	margin: 1rem 0;
+}
+.err {
+	color: var(--danger);
+	font-weight: 600;
+}
+.cols {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1rem;
+}
+@media (max-width: 720px) {
+	.cols {
+		grid-template-columns: 1fr;
+	}
+}
+.seg {
+	display: inline-flex;
+	border: 1.5px solid var(--border-strong);
+	border-radius: var(--r-btn);
+	overflow: hidden;
+	background: var(--surface);
+}
+.seg button {
+	min-height: 42px;
+	padding: 0 1.1rem;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+	font-weight: 700;
+	transition:
+		background-color 0.2s,
+		color 0.2s;
+}
+.seg button:hover:not([aria-pressed='true']) {
+	background: var(--surface-2);
+}
+.seg button + button {
+	border-left: 1.5px solid var(--border-strong);
+}
+.seg button[aria-pressed='true'] {
+	background: var(--azure);
+	color: var(--on-azure);
+}
+.mono {
+	font-family: var(--mono);
+	word-break: break-all;
+}
+
+/* Bilah progres bergaris yang bergerak hanya selama proses berjalan. */
+progress {
+	appearance: none;
+	display: block;
+	height: 12px;
+	border: 0;
+	border-radius: 8px;
+	overflow: hidden;
+	background: var(--surface-2);
+	accent-color: var(--azure);
+}
+progress::-webkit-progress-bar {
+	background: var(--surface-2);
+}
+progress::-webkit-progress-value {
+	background: repeating-linear-gradient(-45deg, var(--azure) 0 10px, #3f78ff 10px 20px);
+	background-size: 28px 28px;
+	border-radius: 8px;
+	animation: stripes 0.7s linear infinite;
+	transition: width 0.3s var(--ease);
+}
+progress::-moz-progress-bar {
+	background: repeating-linear-gradient(-45deg, var(--azure) 0 10px, #3f78ff 10px 20px);
+	background-size: 28px 28px;
+	border-radius: 8px;
+	animation: stripes 0.7s linear infinite;
+}
+
+/* ---------- Animasi ---------- */
+@keyframes rise {
+	from {
+		transform: translateY(105%);
+	}
+	to {
+		transform: none;
+	}
+}
+@keyframes sunrise {
+	from {
+		transform: translateY(46%) scale(0.86);
+		opacity: 0;
+	}
+	to {
+		transform: none;
+		opacity: 1;
+	}
+}
+@keyframes stamp {
+	from {
+		opacity: 0;
+		transform: scale(0.92) rotate(-1.2deg) translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+@keyframes land {
+	from {
+		opacity: 0;
+		transform: translateY(-26px) scale(0.9) rotate(-4deg);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+@keyframes rush {
+	0% {
+		left: 0;
+		opacity: 0;
+	}
+	15% {
+		opacity: 1;
+	}
+	85% {
+		opacity: 1;
+	}
+	100% {
+		left: calc(100% - 1rem);
+		opacity: 0;
+	}
+}
+@keyframes marching {
+	to {
+		background-position: 24px 0;
+	}
+}
+@keyframes stripes {
+	to {
+		background-position: 28px 0;
+	}
+}
+@keyframes fade-in {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes fade-out {
+	to {
+		opacity: 0;
+	}
+}
+
+/* Tile masuk saat kategorinya terlihat; tanpa JS tetap tampil. */
+.js [data-reveal] .tile {
+	opacity: 0;
+}
+.js [data-reveal][data-in] .tile {
+	animation: stamp 0.6s var(--spring) both;
+	animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+/* Transisi antarhalaman: chip tool berpindah dari tile ke judul halaman. */
+::view-transition-old(root) {
+	animation: 0.2s var(--ease) both fade-out;
+}
+::view-transition-new(root) {
+	animation: 0.32s var(--ease) both fade-in;
+}
+::view-transition-group(*) {
+	animation-duration: 0.5s;
+	animation-timing-function: var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.001ms !important;
+		animation-iteration-count: 1 !important;
+		animation-delay: 0ms !important;
+		transition-duration: 0.001ms !important;
+		scroll-behavior: auto !important;
+	}
+	.js [data-reveal] .tile {
+		opacity: 1;
+	}
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
+}
+
+fieldset {
+	border: 0;
+	padding: 0;
+	margin: 0;
+	min-width: 0;
+}

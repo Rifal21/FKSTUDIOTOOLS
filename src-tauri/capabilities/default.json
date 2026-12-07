@@ -1,0 +1,7 @@
+{
+	"$schema": "../gen/schemas/desktop-schema.json",
+	"identifier": "default",
+	"description": "Izin jendela utama: dialog pilih dan simpan file.",
+	"windows": ["main"],
+	"permissions": ["core:default", "dialog:allow-open", "dialog:allow-save"]
+}
