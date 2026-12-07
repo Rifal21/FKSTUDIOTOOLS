@@ -1,5 +1,18 @@
 [
 	{
+		"version": "0.2.2",
+		"date": "2026-12-07",
+		"title": "Rilis otomatis di GitHub",
+		"summary": "Perbaikan pada proses pembuatan installer otomatis, tanpa perubahan fitur di web maupun aplikasi dibanding 0.2.1.",
+		"changes": [
+			{
+				"type": "diperbaiki",
+				"scope": "semua",
+				"text": "Installer Linux (AppImage, deb, rpm) kini bisa dibangun dan diterbitkan otomatis di GitHub dari checkout bersih. Sebelumnya proses itu gagal di tahap pengecekan karena berkas FFmpeg belum tersalin."
+			}
+		]
+	},
+	{
 		"version": "0.2.1",
 		"date": "2026-12-07",
 		"title": "Menu berikon dan hak cipta",

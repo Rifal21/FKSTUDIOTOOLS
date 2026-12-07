@@ -2,6 +2,14 @@
 
 Catatan perubahan FKStudio Tools. Berkas ini dibuat otomatis dari `src/lib/changelog.json`; ubah sumbernya, lalu jalankan `npm run changelog`.
 
+## 0.2.2 (2026-12-07)
+
+**Rilis otomatis di GitHub.** Perbaikan pada proses pembuatan installer otomatis, tanpa perubahan fitur di web maupun aplikasi dibanding 0.2.1.
+
+### Diperbaiki
+
+- Web dan desktop: Installer Linux (AppImage, deb, rpm) kini bisa dibangun dan diterbitkan otomatis di GitHub dari checkout bersih. Sebelumnya proses itu gagal di tahap pengecekan karena berkas FFmpeg belum tersalin.
+
 ## 0.2.1 (2026-12-07)
 
 **Menu berikon dan hak cipta.** Setiap menu kini punya ikon di samping namanya, dan hak cipta FKStudio IT Solution tampil di web dan aplikasi.
